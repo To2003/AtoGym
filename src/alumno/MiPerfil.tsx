@@ -1,6 +1,7 @@
 import { useState, type SubmitEvent } from 'react'
 import { Boton, Campo } from '../componentes/basicos'
 import { codigoDe, mensajeDe, pedir, type Codigo } from '../lib/pedidos'
+import { esIphone, instalar, instalada, useInstalable } from '../lib/instalar'
 import { supabase } from '../lib/supabase'
 import { usePerfil, useSesion } from '../sesion/Sesion'
 import { useHoja } from './Hoja'
@@ -43,8 +44,27 @@ export function MiPerfil() {
           {error && <p role="alert" className="alerta">{mensajeDe(error)}</p>}
           <Boton type="submit" disabled={enviando}>{enviando ? 'Un segundo…' : 'Guardar datos'}</Boton>
         </form>
+        <Instalar />
         <Boton claro onClick={() => void supabase.auth.signOut({ scope: 'local' })}>Salir</Boton>
       </div>
     </>
+  )
+}
+
+/** Cómo dejar la app en la pantalla de inicio. Si ya está instalada, no aparece. */
+function Instalar() {
+  const instalable = useInstalable()
+  if (instalada() || (!instalable && !esIphone())) return null
+  return (
+    <section>
+      <h2>Tené la app a mano</h2>
+      {instalable ? <Boton claro onClick={() => void instalar()}>Instalar en este dispositivo</Boton> : (
+        <ol className="list-inside list-decimal">
+          <li>Tocá <strong>Compartir</strong>, el cuadrado con la flecha hacia arriba.</li>
+          <li>Elegí <strong>Agregar a inicio</strong>.</li>
+          <li>Tocá <strong>Agregar</strong>.</li>
+        </ol>
+      )}
+    </section>
   )
 }

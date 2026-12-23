@@ -8,7 +8,7 @@ Sistema de turnos para un gimnasio. Fuente de verdad: `docs/SPEC.md` y `docs/CAS
 - `npm run db:reset`: recrea la base desde las migraciones
 - `npm run demo`: carga una alumna, clases y gente de ejemplo en la base local
 - `npm run db:tipos`: regenera `src/lib/tipos-db.ts`; correrlo después de cada migración
-- `npm test`: todo. Por suite: `test:unit`, `test:db`, `test:api`, `test:e2e`
+- `npm test`: todo, con la base limpia (`db:reset`): los datos de `demo` chocan con los tests. Por suite: `test:unit`, `test:db`, `test:api`, `test:e2e`
 - `npm run build`: tipos y build
 
 ## Reglas

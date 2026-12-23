@@ -26,13 +26,15 @@ export function Inicio() {
         <div className="centro">
           <div className="flex items-center justify-between">
             <span className="logo">{NOMBRE_APP}</span>
-            <Link to="/perfil" className="yo" aria-label="Tu perfil">{iniciales || 'Yo'}</Link>
+            <Link to="/perfil" className="yo" aria-label="Tu perfil"><span aria-hidden>{iniciales || 'Yo'}</span></Link>
           </div>
           <h1 className="mt-6">Hola, {perfil.nombre || 'qué tal'}</h1>
           <div className="min-h-32 pb-4">
             {datos && <Titular proxima={proxima} resumen={datos.resumen} hoy={datos.hoy} esAdmin={perfil.rol === 'admin'} abrir={abrir} />}
           </div>
         </div>
+        {/* Mientras carga va la barra vacía, para que la página no salte. */}
+        {!datos && carga.tipo === 'cargando' && perfil.plan && <div className="zocalo"><div className="centro"><div className="barra" /></div></div>}
         {datos?.resumen.plan && (
           <div className="zocalo"><div className="centro"><Barra saldo={datos.resumen.saldo} total={datos.resumen.creditos_total} /></div></div>
         )}

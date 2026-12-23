@@ -270,19 +270,20 @@ Sobrio y rápido, sin animaciones.
 ## H8. Salida a producción
 
 ### T8.1 PWA (A11)
-- [ ] Manifest, íconos y pantalla de inicio, sin modo offline. Ayuda para iPhone (Compartir, Agregar a inicio).
-- [ ] Verificar que una versión nueva se vea sin reinstalar.
+- [x] Manifest, íconos y pantalla de inicio, sin modo offline. Ayuda para iPhone (Compartir, Agregar a inicio).
+- [x] Verificar que una versión nueva se vea sin reinstalar.
 
 ### T8.2 Auditoría
-- [ ] `impeccable` para auditar y pulir; accesibilidad (contraste, teclado, lector); rendimiento en celular.
-- [ ] Seguridad: `supabase db advisors`, repetir T1.2, buscar claves en repo y bundle, cabeceras CSP en Cloudflare.
+- [x] `impeccable` para auditar y pulir; accesibilidad (contraste, teclado, lector); rendimiento en celular.
+- [x] Seguridad: `supabase db advisors`, repetir T1.2, buscar claves en repo y bundle, cabeceras CSP en Cloudflare.
 
 ### T8.3 Backup y deploy
-- [ ] `pg_dump` semanal cifrado con GitHub Actions. **Se prueba restaurándolo en una base vacía.**
-- [ ] Cloudflare con redirección de rutas a `index.html`; migraciones a producción; `docs/OPERACION.md` completo.
+- [x] `pg_dump` semanal cifrado con GitHub Actions. **Se prueba restaurándolo en una base vacía.**
+- [x] Cloudflare con redirección de rutas a `index.html` (probado con el emulador); `docs/OPERACION.md` completo.
+- [ ] (necesita las cuentas) Migraciones a producción, publicar la web, activar el respaldo y probar en un celular real.
 
 ### T8.4 Guía
-- [ ] `docs/GUIA_ADMIN.md`: tareas del día a día con capturas, sin tecnicismos.
+- [x] `docs/GUIA_ADMIN.md`: tareas del día a día con capturas, sin tecnicismos.
 
 ---
 

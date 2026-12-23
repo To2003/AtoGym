@@ -62,7 +62,7 @@ export function TiraDias({ desde, hasta, elegido, conClase, alElegir }: {
     <div className="tira" ref={tira} role="group" aria-label="Elegí el día">
       {dias.map((dia) => (
         <button key={dia} type="button" onClick={() => alElegir(dia)} aria-pressed={elegido && dia === elegido ? true : undefined}
-          aria-label={`${diaSemana(dia)} ${fechaLarga(dia)}${conClase.has(dia) ? ', tenés clase' : ''}`}>
+          aria-label={`${dia === desde ? 'Hoy, ' : ''}${diaSemana(dia)} ${fechaLarga(dia)}${conClase.has(dia) ? ', tenés clase' : ''}`}>
           {dia === desde ? 'Hoy' : diaCorto(dia)}<b>{numeroDe(dia)}</b>
           {conClase.has(dia) && <i />}
         </button>
