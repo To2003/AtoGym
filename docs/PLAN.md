@@ -88,10 +88,10 @@ docs/                        SPEC, CASOS_DE_USO, PLAN, GUIA_ADMIN, OPERACION
 ## H0. Proyecto base
 
 ### T0.1 Esqueleto
-- [ ] Vite + React + TS + Tailwind, `src/lib/marca.ts` con el nombre "Ato", `.env.example` con `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`.
-- [ ] `supabase init`. Scripts: `dev`, `build`, `typecheck`, `test:db`, `test:api`, `test:e2e`, `test`.
-- [ ] `CLAUDE.md` corto: comandos, restricciones globales y orden de bloqueo.
-- [ ] Un test mínimo por suite para probar que las cuatro corren.
+- [x] Vite + React + TS + Tailwind, `src/lib/marca.ts` con el nombre "Ato", `.env.example` con `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`.
+- [x] `supabase init`. Scripts: `dev`, `build`, `typecheck`, `test:db`, `test:api`, `test:e2e`, `test`.
+- [x] `CLAUDE.md` corto: comandos, restricciones globales y orden de bloqueo.
+- [x] Un test mínimo por suite para probar que las cuatro corren.
 
 **Listo cuando:** `npm run build` y `npm test` pasan, y la página inicial llega a Supabase local.
 
