@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import type { Database } from './tipos-db'
 
 function requerida(nombre: 'VITE_SUPABASE_URL' | 'VITE_SUPABASE_PUBLISHABLE_KEY'): string {
   const valor = import.meta.env[nombre]
@@ -6,16 +7,10 @@ function requerida(nombre: 'VITE_SUPABASE_URL' | 'VITE_SUPABASE_PUBLISHABLE_KEY'
   return valor
 }
 
-const url = requerida('VITE_SUPABASE_URL')
-const clave = requerida('VITE_SUPABASE_PUBLISHABLE_KEY')
+/** Los enlaces de email vencidos vuelven con el error en el hash. Se lee antes de que el cliente lo procese. */
+export const enlaceVencido = new URLSearchParams(window.location.hash.slice(1)).has('error_code')
 
-export const supabase = createClient(url, clave)
-
-export async function hayConexion(): Promise<boolean> {
-  try {
-    const respuesta = await fetch(`${url}/auth/v1/health`, { headers: { apikey: clave } })
-    return respuesta.ok
-  } catch {
-    return false
-  }
-}
+export const supabase = createClient<Database>(
+  requerida('VITE_SUPABASE_URL'),
+  requerida('VITE_SUPABASE_PUBLISHABLE_KEY'),
+)

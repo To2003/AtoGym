@@ -32,7 +32,7 @@ El spec no las define o se contradice. Cada una tiene un valor propuesto: con "d
 Los supuestos del punto 13 del spec quedan como están y son datos de `configuracion`, salvo los puntos 1 y 3, que son reglas: **conviene confirmarlos con la clienta antes de H3**.
 
 ### Agregados técnicos (no son funciones nuevas)
-- **RPC que faltan en la lista del punto 9 pero exigen los casos de uso:** `agenda` y `mi_resumen` (RLS impide contar reservas ajenas desde el front), `crear_clase` (D4), `admin_quitar` (D6), `reactivar_alumno` (D9), `admin_alumnos` (D1, D10), `ocupacion` (D14).
+- **RPC que faltan en la lista del punto 9 pero exigen los casos de uso:** `agenda` y `mi_resumen` (RLS impide contar reservas ajenas desde el front), `crear_clase` (D4), `admin_quitar` (D6), `reactivar_alumno` (D9), `cargar_apto` (D13), `admin_alumnos` (D1, D10), `ocupacion` (D14).
 - **Códigos de error extra:** `NO_AUTORIZADO`, `DATOS_INVALIDOS`, `CLASE_CON_LUGAR` (espera en clase no llena), `SOBRAN_FIJOS` (baja de plan sin elegir), `COSTO_CAMBIO` (el costo cambió mientras se confirmaba; se muestra el nuevo).
 - **Columnas extra:** `clases.editada_a_mano`; `notificaciones.creada_en`, `proximo_intento` y `error`.
 
@@ -99,14 +99,14 @@ docs/                        SPEC, CASOS_DE_USO, PLAN, GUIA_ADMIN, OPERACION
 
 ### T1.1 Esquema completo
 **Produce:** las 13 tablas del punto 8, `privado.ahora()`, `privado.es_admin()`, `privado.config()`.
-- [ ] Tests: las 13 tablas tienen RLS; se rechazan `plan = 4`, `cupo = 0`, `fin <= inicio`, reserva repetida `(clase, alumno)` y clase repetida `(horario, fecha_origen)`.
-- [ ] `configuracion` tiene una sola fila: `horas_gratis` 48, `horas_costo_1` 24, `horas_minimas` 2, `creditos_plan_1/2/3` 2/3/4, `dias_gracia` 10, `dias_baja_fijos` 30, `horas_espera_auto` 12, `semanas_generadas` 4, `dias_aviso_apto` 30.
-- [ ] Índices: `reservas(alumno)`, `clases(inicio)`, `movimientos_credito(alumno, mes)`, notificaciones pendientes.
+- [x] Tests: las 13 tablas tienen RLS; se rechazan `plan = 4`, `cupo = 0`, `fin <= inicio`, reserva repetida `(clase, alumno)` y clase repetida `(horario, fecha_origen)`.
+- [x] `configuracion` tiene una sola fila: `horas_gratis` 48, `horas_costo_1` 24, `horas_minimas` 2, `creditos_plan_1/2/3` 2/3/4, `dias_gracia` 10, `dias_baja_fijos` 30, `horas_espera_auto` 12, `semanas_generadas` 4, `dias_aviso_apto` 30.
+- [x] Índices: `reservas(alumno)`, `clases(inicio)`, `movimientos_credito(alumno, mes)`, notificaciones pendientes.
 
 ### T1.2 Permisos
 | Tabla | Alumno | Admin |
 |---|---|---|
-| `perfiles` | lee el suyo; edita solo nombre, apellido y teléfono | lee todos; edita también `apto_vence` |
+| `perfiles` | lee el suyo; edita solo nombre, apellido y teléfono | lee todos; edita nombre, apellido y teléfono. `apto_vence` va por RPC, porque los permisos por columna no distinguen alumno de admin |
 | `reservas`, `lista_espera`, `movimientos_credito`, `turnos_fijos` | lee lo suyo | lee todo |
 | `actividades`, `horarios`, `clases`, `dias_cerrados` | lee | lee; escribe directo solo `actividades` |
 | `avisos` | lee los vigentes | lee y escribe |
@@ -114,15 +114,15 @@ docs/                        SPEC, CASOS_DE_USO, PLAN, GUIA_ADMIN, OPERACION
 | `auditoria` | sin acceso | lee |
 | `notificaciones` | sin acceso | sin acceso |
 
-- [ ] Tests con la API real, como alumno A contra B (**criterio 7**): leer, insertar, editar y borrar en cada tabla no devuelve ni cambia nada.
-- [ ] Tests: A no puede cambiarse `rol`, `plan`, `habilitado_hasta`, `activo` ni `apto_vence`; `anon` no lee nada ni ejecuta ninguna RPC; un alumno dado de baja no lee nada.
-- [ ] Test que recorre `pg_proc`: ninguna función de `public` es ejecutable por `anon`, y todas tienen `search_path` fijo. Protege también las migraciones futuras.
+- [x] Tests con la API real, como alumno A contra B (**criterio 7**): leer, insertar, editar y borrar en cada tabla no devuelve ni cambia nada.
+- [x] Tests: A no puede cambiarse `rol`, `plan`, `habilitado_hasta`, `activo` ni `apto_vence`; `anon` no lee nada ni ejecuta ninguna RPC; un alumno dado de baja no lee nada.
+- [x] Test que recorre `pg_proc`: ninguna función de `public` es ejecutable por `anon`, y todas tienen `search_path` fijo. Protege también las migraciones futuras.
 
 ### T1.3 Registro y sesión (A1, A2)
 **Produce:** trigger que crea el perfil al registrarse; rutas `/entrar`, `/registro`, `/recuperar`, `/nueva-clave`; guardas de sesión y de admin.
-- [ ] Tests: el perfil nace `alumno`, activo y sin plan, aunque la metadata del registro diga `rol: admin`.
-- [ ] E2E con la casilla local: registro, confirmación, entrada, recuperación de clave, email ya usado, enlace vencido con reenvío, cuenta dada de baja.
-- [ ] `docs/OPERACION.md`: SQL para asignar el primer admin.
+- [x] Tests: el perfil nace `alumno`, activo y sin plan, aunque la metadata del registro diga `rol: admin`.
+- [x] E2E con la casilla local: registro, confirmación, entrada, recuperación de clave, email ya usado, enlace vencido con reenvío, cuenta dada de baja.
+- [x] `docs/OPERACION.md`: SQL para asignar el primer admin.
 
 ## H2. Actividades, horarios y `generar_clases`
 
@@ -237,7 +237,7 @@ Sobrio y rápido, sin animaciones.
 - [ ] Tests: con `p_simular` devuelve a cuántos afecta y no cambia nada; cancelar libera la semana de cada anotado, descarta la espera y avisa; los días cerrados no se regeneran.
 
 ### T6.2 RPC de alumnos
-**Produce:** `admin_reservar(p_alumno, p_clase, p_forzar)`, `admin_mover(p_reserva, p_destino, p_forzar)`, `admin_quitar(p_reserva)`, `ajustar_creditos(p_alumno, p_delta, p_motivo)`, `marcar_asistencia(p_reserva, p_estado)`, `baja_alumno(p_alumno)`, `reactivar_alumno(p_alumno)`, `admin_alumnos()`, `ocupacion()`.
+**Produce:** `admin_reservar(p_alumno, p_clase, p_forzar)`, `admin_mover(p_reserva, p_destino, p_forzar)`, `admin_quitar(p_reserva)`, `ajustar_creditos(p_alumno, p_delta, p_motivo)`, `marcar_asistencia(p_reserva, p_estado)`, `baja_alumno(p_alumno)`, `reactivar_alumno(p_alumno)`, `cargar_apto(p_alumno, p_vence)`, `admin_alumnos()`, `ocupacion()`.
 - [ ] Tests: sin `p_forzar`, sobrecupo da `SIN_CUPO` y pasar el plan da `LIMITE_SEMANAL`; mover y quitar no cuestan; un ajuste no deja saldo negativo ni va sin motivo; la asistencia se puede corregir; la baja conserva el historial.
 - [ ] Tests: cada operación queda en `auditoria` con su autor, y todas dan `NO_AUTORIZADO` a un alumno.
 
