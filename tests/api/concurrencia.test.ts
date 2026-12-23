@@ -14,7 +14,7 @@ const cerrar = async (c: PoolClient, como: 'commit' | 'rollback') => { await c.q
 
 async function esperarBloqueo() {
   await expect.poll(async () =>
-    (await db.query(`select count(*)::int n from pg_stat_activity where wait_event_type = 'Lock' and query like '%public.%'`)).rows[0].n,
+    (await db.query(`select count(*)::int n from pg_stat_activity where wait_event_type = 'Lock' and query ~ '(public|privado)\\.'`)).rows[0].n,
   ).toBeGreaterThan(0)
 }
 
@@ -39,8 +39,11 @@ beforeAll(async () => {
 const limpiar = async () => {
   const ids = [ana.id, beto.id]
   await db.query('delete from public.movimientos_credito where alumno = any($1)', [ids])
+  await db.query('delete from public.lista_espera where alumno = any($1)', [ids])
   await db.query('delete from public.reservas where alumno = any($1)', [ids])
+  await db.query('delete from public.turnos_fijos where alumno = any($1)', [ids])
   await db.query('delete from public.clases where actividad = $1', [actividad])
+  await db.query('delete from public.horarios where actividad = $1', [actividad])
 }
 beforeEach(async () => {
   await limpiar()
@@ -119,4 +122,37 @@ test('cambios cruzados repetidos: sin deadlock y sin superar el cupo', async () 
     ;[ra, rb] = [x.data!, y.data!]
   }
   expect(await activas()).toHaveLength(2)
+})
+
+const horario = async (cupo: number) => {
+  const id = (await db.query(`insert into public.horarios (actividad, dia_semana, hora, duracion_min, cupo) values ($1, 3, '18:00', 60, $2) returning id`, [actividad, cupo])).rows[0].id as string
+  await db.query('select privado.generar_clases($1)', [id])
+  return id
+}
+const fijar = (h: string) => (x: PoolClient) => x.query('select * from public.guardar_turnos_fijos(array[$1::uuid])', [h])
+
+test('último lugar fijo y dos alumnos a la vez: entra uno', async () => {
+  const h = await horario(1)
+  expect(await enCarrera(ana, fijar(h), beto, fijar(h))).toBe('SIN_CUPO')
+  expect((await db.query('select alumno from public.turnos_fijos where horario = $1', [h])).rows).toEqual([{ alumno: ana.id }])
+})
+
+test('generar clases mientras alguien fija ese horario no duplica ni falla', async () => {
+  const h = await horario(5)
+  await db.query('delete from public.clases where horario = $1', [h])
+  expect(await enCarrera(ana, fijar(h), beto, (x) => x.query('select privado.generar_clases($1)', [h]))).toBe('ok')
+  const { rows } = await db.query(`select count(*)::int as clases, (select count(*)::int from public.reservas where alumno = $2) as reservas from public.clases where horario = $1`, [h, ana.id])
+  expect(rows[0].clases).toBeGreaterThanOrEqual(3)
+  expect(rows[0].reservas).toBe(rows[0].clases)
+})
+
+test('anotarse en la espera justo cuando se libera el lugar: no queda esperando con lugar libre', async () => {
+  const c = await clase(3, 1)
+  const { data: reserva } = await ana.api.rpc('reservar', { p_clase: c })
+  expect(await enCarrera(
+    ana, (x) => x.query('select public.cancelar($1, 0, false)', [reserva]),
+    beto, (x) => x.query('select public.unirse_espera($1)', [c]),
+  )).toBe('CLASE_CON_LUGAR')
+  await ana.api.rpc('reservar', { p_clase: c })
+  expect((await beto.api.rpc('unirse_espera', { p_clase: c })).data).toBe(1)
 })

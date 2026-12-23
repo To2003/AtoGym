@@ -300,11 +300,32 @@ isOneToOne: false
 "guardar_horario":
 { Args: { "p_actividad": string,"p_activo": boolean,"p_cupo": number,"p_dia_semana": number,"p_duracion": number,"p_hora": string,"p_id": string,"p_profe": string }; Returns: string
                            },
+"guardar_turnos_fijos":
+{ Args: { "p_horarios": (string)[] }; Returns: {
+              "actividad": string,"clase": string,"inicio": string,"motivo": string
+            }[]
+                           },
+"horarios_para_fijar":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "actividad": string,"color": string,"dia_semana": number,"duracion_min": number,"hora": string,"horario": string,"lugares": number,"mio": boolean,"profe": string
+            }[]
+                           },
 "mi_resumen":
 { Args: Record<PropertyKey, never>; Returns: Record<string, unknown>
                            },
+"registrar_pago":
+{ Args: { "p_alumno": string,"p_fijos_a_quitar"?: (string)[],"p_hasta": string,"p_plan": number }; Returns: {
+              "actividad": string,"clase": string,"inicio": string,"motivo": string
+            }[]
+                           },
 "reservar":
 { Args: { "p_clase": string }; Returns: string
+                           },
+"salir_espera":
+{ Args: { "p_clase": string }; Returns: undefined
+                           },
+"unirse_espera":
+{ Args: { "p_clase": string }; Returns: number
                            }
           }
           Enums: {

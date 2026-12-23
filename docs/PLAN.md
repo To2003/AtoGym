@@ -32,7 +32,7 @@ El spec no las define o se contradice. Cada una tiene un valor propuesto: con "d
 Los supuestos del punto 13 del spec quedan como están y son datos de `configuracion`, salvo los puntos 1 y 3, que son reglas: **conviene confirmarlos con la clienta antes de H3**.
 
 ### Agregados técnicos (no son funciones nuevas)
-- **RPC que faltan en la lista del punto 9 pero exigen los casos de uso:** `agenda` y `mi_resumen` (RLS impide contar reservas ajenas desde el front), `crear_clase` (D4), `admin_quitar` (D6), `reactivar_alumno` (D9), `cargar_apto` (D13), `admin_alumnos` (D1, D10), `ocupacion` (D14).
+- **RPC que faltan en la lista del punto 9 pero exigen los casos de uso:** `agenda` y `mi_resumen` (RLS impide contar reservas ajenas desde el front), `crear_clase` (D4), `admin_quitar` (D6), `reactivar_alumno` (D9), `cargar_apto` (D13), `admin_alumnos` (D1, D10), `ocupacion` (D14), `horarios_para_fijar` (A5: lugares fijos libres).
 - **Códigos de error extra:** `NO_AUTORIZADO`, `DATOS_INVALIDOS`, `CLASE_CON_LUGAR` (espera en clase no llena), `SOBRAN_FIJOS` (baja de plan sin elegir), `COSTO_CAMBIO` (el costo cambió mientras se confirmaba; se muestra el nuevo).
 - **Columnas extra:** `clases.editada_a_mano`; `notificaciones.creada_en`, `proximo_intento` y `error`.
 
@@ -186,23 +186,23 @@ Tests primero. Es el hito con más riesgo: ningún criterio queda sin su test.
 
 ### T4.1 `guardar_turnos_fijos(p_horarios uuid[])` (A5, A6)
 Reemplaza la lista completa. Devuelve las fechas que quedaron afuera, con motivo.
-- [ ] Tests: más horarios que el plan da `LIMITE_SEMANAL`; horario con sus fijos completos da `SIN_CUPO` y no cambia nada; dos alumnos por el último lugar fijo, entra uno.
-- [ ] Tests al crear por primera vez: reserva las clases ya generadas con lugar e informa las demás.
-- [ ] Tests al cambiar: no cuesta créditos; solo toca clases a 48 h o más; una fecha cancelada a mano no se recrea; las reservas sueltas no se tocan.
-- [ ] `generar_clases` crea las reservas fijas respetando cupo, límite semanal y habilitación. Repetir **criterio 5** con reservas.
+- [x] Tests: más horarios que el plan da `LIMITE_SEMANAL`; horario con sus fijos completos da `SIN_CUPO` y no cambia nada; dos alumnos por el último lugar fijo, entra uno.
+- [x] Tests al crear por primera vez: reserva las clases ya generadas con lugar e informa las demás.
+- [x] Tests al cambiar: no cuesta créditos; solo toca clases a 48 h o más; una fecha cancelada a mano no se recrea; las reservas sueltas no se tocan.
+- [x] `generar_clases` crea las reservas fijas respetando cupo, límite semanal y habilitación. Repetir **criterio 5** con reservas.
 
 ### T4.2 Pago, plan y vencimientos (D1, S2)
 **Produce:** `registrar_pago(p_alumno uuid, p_hasta date, p_plan int, p_fijos_a_quitar uuid[])`, `privado.aplicar_vencimientos()`.
-- [ ] Tests de pago: al renovar completa las reservas fijas del período nuevo; bajar de 3 a 1 sin dejar como máximo 1 fijo da `SOBRAN_FIJOS` (**criterio 9**); al quitarlos borra sus clases futuras sin costo; las sueltas quedan.
-- [ ] Tests de vencimiento: el día 10 no pasa nada, el 11 borra las reservas futuras activas y sale de las listas de espera; a los 30 terminan los fijos. Las canceladas no se borran, para que no revivan al volver. Correr dos veces da lo mismo.
-- [ ] Cron diario, antes de `generar_clases`.
+- [x] Tests de pago: al renovar completa las reservas fijas del período nuevo; bajar de 3 a 1 sin dejar como máximo 1 fijo da `SOBRAN_FIJOS` (**criterio 9**); al quitarlos borra sus clases futuras sin costo; las sueltas quedan.
+- [x] Tests de vencimiento: el día 10 no pasa nada, el 11 borra las reservas futuras activas y sale de las listas de espera; a los 30 terminan los fijos. Las canceladas no se borran, para que no revivan al volver. Correr dos veces da lo mismo.
+- [x] Cron diario, antes de `generar_clases`.
 
 ### T4.3 Lista de espera (A9, S3)
 **Produce:** `unirse_espera(p_clase)`, `salir_espera(p_clase)`, `privado.procesar_espera(p_clase)`.
-- [ ] Tests: con lugar libre da `CLASE_CON_LUGAR`; no habilitado y clase empezada se rechazan.
-- [ ] Tests: a 12:00 entra el primero que puede, salteando a quien llegó a su límite, con origen `espera` y email; a 11:59 nadie entra y se avisa a todos; una clase empezada descarta su lista.
-- [ ] Test por cada camino que libera lugar: cancelar, cambiar, cambiar fijos, vencer, bajar de plan, dar de baja, quitar, mover y subir el cupo.
-- [ ] Con sobrecupo, liberar un lugar no mete a nadie mientras siga llena.
+- [x] Tests: con lugar libre da `CLASE_CON_LUGAR`; no habilitado y clase empezada se rechazan.
+- [x] Tests: a 12:00 entra el primero que puede, salteando a quien llegó a su límite, con origen `espera` y email; a 11:59 nadie entra y se avisa a todos; una clase empezada descarta su lista.
+- [x] Test por cada camino que libera lugar: cancelar, cambiar, cambiar fijos, vencer, bajar de plan y subir el cupo. Los de dar de baja, quitar y mover van en H6, con sus RPC.
+- [x] Con sobrecupo, liberar un lugar no mete a nadie mientras siga llena.
 
 ## H5. Diseño y pantallas del alumno
 
@@ -238,7 +238,7 @@ Sobrio y rápido, sin animaciones.
 
 ### T6.2 RPC de alumnos
 **Produce:** `admin_reservar(p_alumno, p_clase, p_forzar)`, `admin_mover(p_reserva, p_destino, p_forzar)`, `admin_quitar(p_reserva)`, `ajustar_creditos(p_alumno, p_delta, p_motivo)`, `marcar_asistencia(p_reserva, p_estado)`, `baja_alumno(p_alumno)`, `reactivar_alumno(p_alumno)`, `cargar_apto(p_alumno, p_vence)`, `admin_alumnos()`, `ocupacion()`.
-- [ ] Tests: sin `p_forzar`, sobrecupo da `SIN_CUPO` y pasar el plan da `LIMITE_SEMANAL`; mover y quitar no cuestan; un ajuste no deja saldo negativo ni va sin motivo; la asistencia se puede corregir; la baja conserva el historial.
+- [ ] Tests: sin `p_forzar`, sobrecupo da `SIN_CUPO` y pasar el plan da `LIMITE_SEMANAL`; mover y quitar no cuestan; un ajuste no deja saldo negativo ni va sin motivo; la asistencia se puede corregir; la baja conserva el historial. Dar de baja, quitar y mover liberan el lugar para la lista de espera.
 - [ ] Tests: cada operación queda en `auditoria` con su autor, y todas dan `NO_AUTORIZADO` a un alumno.
 
 ### T6.3 Pantallas

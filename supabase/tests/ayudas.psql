@@ -55,3 +55,30 @@ create function pg_temp.estado(p_clase int, p_alumno int) returns text language 
   select case when estado = 'reservada' then 'reservada' when ocupa_semana then 'perdida' else 'liberada' end
   from public.reservas where clase = pg_temp.id(p_clase) and alumno = pg_temp.id(p_alumno);
 $$;
+
+-- Horario semanal con sus clases ya generadas.
+create function pg_temp.horario(n int, p_dia int, p_hora time default '18:00', p_cupo int default 10) returns void language plpgsql as $$
+begin
+  insert into public.actividades (id, nombre, color) values (pg_temp.id(900), 'Funcional', '#e11d48') on conflict do nothing;
+  insert into public.horarios (id, actividad, dia_semana, hora, duracion_min, cupo) values (pg_temp.id(n), pg_temp.id(900), p_dia, p_hora, 60, p_cupo);
+  perform privado.generar_clases(pg_temp.id(n));
+end $$;
+create function pg_temp.clase_de(p_horario int, p_fecha date) returns uuid language sql as
+  $$ select id from public.clases where horario = pg_temp.id(p_horario) and fecha_origen = p_fecha $$;
+-- Fechas (día/mes) con reserva activa de alguien, opcionalmente en un horario.
+create function pg_temp.fechas(p_alumno int, p_horario int default null) returns text language sql as $$
+  select coalesce(string_agg(to_char(pg_temp.ba(c.inicio), 'DD/MM'), ' ' order by c.inicio), '')
+  from public.reservas r join public.clases c on c.id = r.clase
+  where r.alumno = pg_temp.id(p_alumno) and r.estado = 'reservada' and (p_horario is null or c.horario = pg_temp.id(p_horario));
+$$;
+create function pg_temp.fijos(p_alumno int) returns int[] language sql as $$
+  select coalesce(array_agg(right(horario::text, 3)::int order by horario), '{}') from public.turnos_fijos where alumno = pg_temp.id(p_alumno) and hasta is null;
+$$;
+-- Guarda turnos fijos como ese alumno. Devuelve las fechas que quedaron afuera, o el error.
+create function pg_temp.fijar(p_alumno int, p_horarios int[]) returns text language plpgsql as $$
+begin
+  perform pg_temp.soy(p_alumno);
+  return (select coalesce(string_agg(to_char(pg_temp.ba(inicio), 'DD/MM') || ' ' || motivo, ', ' order by inicio), 'todas')
+    from public.guardar_turnos_fijos((select coalesce(array_agg(pg_temp.id(x)), '{}') from unnest(p_horarios) x)));
+exception when raise_exception then return sqlerrm;
+end $$;
