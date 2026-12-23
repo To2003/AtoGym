@@ -283,8 +283,28 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "guardar_horario":
+            "agenda":
+{ Args: { "p_cambiando"?: string,"p_desde": string,"p_hasta": string }; Returns: {
+              "actividad": string,"actividad_nombre": string,"cancelada": boolean,"clase": string,"color": string,"cupo": number,"fin": string,"inicio": string,"libres": number,"perdida": boolean,"posicion_espera": number,"profe": string,"rechazo": string,"reserva": string
+            }[]
+                           },
+"cambiar":
+{ Args: { "p_costo_visto": number,"p_destino": string,"p_reserva": string }; Returns: string
+                           },
+"cancelar":
+{ Args: { "p_costo_visto": number,"p_pierde_visto": boolean,"p_reserva": string }; Returns: undefined
+                           },
+"cotizar_cambio":
+{ Args: { "p_reserva": string }; Returns: Record<string, unknown>
+                           },
+"guardar_horario":
 { Args: { "p_actividad": string,"p_activo": boolean,"p_cupo": number,"p_dia_semana": number,"p_duracion": number,"p_hora": string,"p_id": string,"p_profe": string }; Returns: string
+                           },
+"mi_resumen":
+{ Args: Record<PropertyKey, never>; Returns: Record<string, unknown>
+                           },
+"reservar":
+{ Args: { "p_clase": string }; Returns: string
                            }
           }
           Enums: {

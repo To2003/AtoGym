@@ -26,3 +26,32 @@ end $$;
 -- Desde acá, las funciones creen que las llama esa persona.
 create function pg_temp.soy(n int) returns void language sql as
   $$ select set_config('request.jwt.claims', json_build_object('sub', pg_temp.id(n), 'role', 'authenticated')::text, true) $$;
+
+-- Alumno habilitado.
+create function pg_temp.alumno(n int, p_plan int, p_hasta date default '2026-12-31') returns void language plpgsql as $$
+begin
+  perform pg_temp.persona(n);
+  update public.perfiles set plan = p_plan, habilitado_hasta = p_hasta where id = pg_temp.id(n);
+end $$;
+
+-- Clase única de una hora, en hora de Buenos Aires.
+create function pg_temp.clase(n int, p_inicio timestamp, p_cupo int default 10) returns void language sql as $$
+  insert into public.actividades (id, nombre, color) values (pg_temp.id(900), 'Funcional', '#e11d48') on conflict do nothing;
+  insert into public.clases (id, actividad, inicio, fin, cupo) values (pg_temp.id(n), pg_temp.id(900),
+    p_inicio at time zone 'America/Argentina/Buenos_Aires', (p_inicio + interval '1 hour') at time zone 'America/Argentina/Buenos_Aires', p_cupo);
+$$;
+
+-- Reserva directa en la tabla. Su id es el de la clase * 1000 + la persona.
+create function pg_temp.reserva(p_clase int, p_alumno int, p_origen text default 'suelta') returns uuid language sql as $$
+  insert into public.reservas (id, clase, alumno, origen, creada_en)
+    values (pg_temp.id(p_clase * 1000 + p_alumno), pg_temp.id(p_clase), pg_temp.id(p_alumno), p_origen, privado.ahora())
+    returning id;
+$$;
+create function pg_temp.gastar(p_alumno int, p_mes date, p_delta int) returns void language sql as $$
+  insert into public.movimientos_credito (alumno, mes, delta, motivo) values (pg_temp.id(p_alumno), p_mes, p_delta, 'x');
+$$;
+-- Estado de la reserva de alguien en una clase: 'reservada', 'liberada', 'perdida' o null.
+create function pg_temp.estado(p_clase int, p_alumno int) returns text language sql as $$
+  select case when estado = 'reservada' then 'reservada' when ocupa_semana then 'perdida' else 'liberada' end
+  from public.reservas where clase = pg_temp.id(p_clase) and alumno = pg_temp.id(p_alumno);
+$$;

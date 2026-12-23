@@ -148,7 +148,7 @@ Tests primero. Es el hito con más riesgo: ningún criterio queda sin su test.
 - `privado.saldo(p_alumno uuid) returns int`
 - `privado.semana_ocupada(p_alumno uuid, p_fecha date, p_excluir uuid) returns int`
 
-- [ ] Tests de costo (**criterio 2**):
+- [x] Tests de costo (**criterio 2**):
 
 | Anticipación | Costo | En plazo |
 |---|---|---|
@@ -157,30 +157,30 @@ Tests primero. Es el hito con más riesgo: ningún criterio queda sin su test.
 | 24:00 | 1 | sí |
 | 23:59 | 2 | sí |
 | 2:00 | 2 | sí |
-| 1:59 | — | no |
+| 1:59 | 0 | no |
 
-- [ ] Tests de saldo: planes 1/2/3 dan 2/3/4; el 1 del mes a las 00:00 vuelve al total sin proceso (**criterio 6**); el 31 a las 23:59 sigue siendo el mes viejo; bajar de plan nunca da negativo.
-- [ ] Tests de exención: origen `espera` y clase modificada después de reservar. Si cancela y se reanota a mano, deja de estar exento.
+- [x] Tests de saldo: planes 1/2/3 dan 2/3/4; el 1 del mes a las 00:00 vuelve al total sin proceso (**criterio 6**); el 31 a las 23:59 sigue siendo el mes viejo; bajar de plan nunca da negativo.
+- [x] Tests de exención: origen `espera` y clase modificada después de reservar. Si cancela y se reanota a mano, deja de estar exento.
 
 ### T3.2 `reservar(p_clase uuid) returns uuid`
-- [ ] Tests por código: `SIN_CUPO`, `NO_HABILITADO` (pendiente, dado de baja, clase posterior a la gracia), `LIMITE_SEMANAL`, `CLASE_CANCELADA`, `YA_RESERVADA`, `FUERA_DE_PLAZO` (ya empezó).
-- [ ] Tests: el último día de gracia se puede y el siguiente no; cada plan rechaza la 2.ª, 3.ª o 4.ª (**criterio 8**); domingo y lunes son semanas distintas.
-- [ ] Tests de reanotarse: reactiva la misma fila, renueva `creada_en`, no devuelve créditos, y una clase perdida no se cuenta dos veces.
-- [ ] Concurrencia con dos conexiones: último lugar, 1 reserva y 1 `SIN_CUPO` (**criterio 1**); el mismo alumno en dos clases con un solo lugar semanal, entra una; doble toque, una reserva.
+- [x] Tests por código: `SIN_CUPO`, `NO_HABILITADO` (pendiente, dado de baja, clase posterior a la gracia), `LIMITE_SEMANAL`, `CLASE_CANCELADA`, `YA_RESERVADA`, `FUERA_DE_PLAZO` (ya empezó).
+- [x] Tests: el último día de gracia se puede y el siguiente no; cada plan rechaza la 2.ª, 3.ª o 4.ª (**criterio 8**); domingo y lunes son semanas distintas.
+- [x] Tests de reanotarse: reactiva la misma fila, renueva `creada_en`, no devuelve créditos, y una clase perdida no se cuenta dos veces.
+- [x] Concurrencia con dos conexiones: último lugar, 1 reserva y 1 `SIN_CUPO` (**criterio 1**); el mismo alumno en dos clases con un solo lugar semanal, entra una; doble toque, una reserva.
 
-### T3.3 `cotizar_cambio(p_reserva uuid)` y `cancelar(p_reserva uuid, p_costo_visto int)`
+### T3.3 `cotizar_cambio(p_reserva uuid)` y `cancelar(p_reserva uuid, p_costo_visto int, p_pierde_visto boolean)`
 **Produce:** `cotizar_cambio` devuelve `(costo, saldo, puede_cambiar, pierde_clase)`; la usan cancelar y cambiar.
-- [ ] Tests: gratis libera la semana; con saldo descuenta y libera; sin saldo o a menos de 2 h no descuenta, sigue contando y no permite otra esa semana (**criterio 3**); exenta es siempre gratis; con la clase empezada, `FUERA_DE_PLAZO`.
-- [ ] Tests: si el costo real no coincide con el visto, `COSTO_CAMBIO` y no cambia nada; cancelar dos veces cobra una; una reserva ajena da `NO_AUTORIZADO`.
+- [x] Tests: gratis libera la semana; con saldo descuenta y libera; sin saldo o a menos de 2 h no descuenta, sigue contando y no permite otra esa semana (**criterio 3**); exenta es siempre gratis; con la clase empezada, `FUERA_DE_PLAZO`.
+- [x] Tests: si el costo real no coincide con el visto, `COSTO_CAMBIO` y no cambia nada; cancelar dos veces cobra una; una reserva ajena da `NO_AUTORIZADO`.
 
 ### T3.4 `cambiar(p_reserva uuid, p_destino uuid, p_costo_visto int) returns uuid`
-- [ ] Tests: dentro de la misma semana libera su propio lugar antes de medir el límite; a otra semana exige lugar en el plan.
-- [ ] Tests de fallo: `SIN_CREDITOS`, `FUERA_DE_PLAZO`, `SIN_CUPO`, `LIMITE_SEMANAL`, `YA_RESERVADA`. Tras cada uno, reserva original, saldo y cupos quedan idénticos (**criterio 4**).
-- [ ] Concurrencia: dos cambios cruzados (A por B y B por A) terminan sin deadlock.
+- [x] Tests: dentro de la misma semana libera su propio lugar antes de medir el límite; a otra semana exige lugar en el plan.
+- [x] Tests de fallo: `SIN_CREDITOS`, `FUERA_DE_PLAZO`, `SIN_CUPO`, `LIMITE_SEMANAL`, `YA_RESERVADA`. Tras cada uno, reserva original, saldo y cupos quedan idénticos (**criterio 4**).
+- [x] Concurrencia: dos cambios cruzados (A por B y B por A) terminan sin deadlock.
 
 ### T3.5 Lecturas
-**Produce:** `agenda(p_desde date, p_hasta date)`, con clase, actividad, lugares libres, mi estado y mi posición en espera, **sin datos de otros**; `mi_resumen()`, con saldo, total, plan, estado de cuota y entrenamientos del mes.
-- [ ] Tests: ningún campo identifica a otro alumno; un pendiente ve la agenda; "entrenaste N veces" cuenta solo `presente` del mes.
+**Produce:** `agenda(p_desde date, p_hasta date, p_cambiando uuid)`, con clase, actividad, lugares libres, mi estado, mi posición en espera y `rechazo` (por qué no puedo reservarla), **sin datos de otros**; `mi_resumen()`, con saldo, total, plan, estado de cuota y entrenamientos del mes.
+- [x] Tests: ningún campo identifica a otro alumno; un pendiente ve la agenda; "entrenaste N veces" cuenta solo `presente` del mes.
 
 ## H4. Turnos fijos, vencimientos y lista de espera
 
