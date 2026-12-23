@@ -18,7 +18,7 @@ El spec no las define o se contradice. Cada una tiene un valor propuesto: con "d
 
 | # | Tema | Propuesta |
 |---|---|---|
-| 1 | **Cambiar el día de un horario.** Mover "lunes" a "martes" choca con `unique(horario, fecha_origen)` y duplicaría clases | Se editan hora, duración, cupo y profe. Para cambiar día o actividad: desactivar y crear otro |
+| 1 | **Cambiar el día de un horario.** Mover "lunes" a "martes" choca con `unique(horario, fecha_origen)` y duplicaría clases | Se editan hora, duración, cupo y profe. Para cambiar día o actividad: desactivar y crear otro. Desactivar es definitivo: sus clases canceladas no reviven |
 | 2 | **`modificada_en` tendría dos usos incompatibles:** "editada a mano" (no pisar) y "cambió el horario" (cancelar gratis) | Agregar la columna `clases.editada_a_mano`. `modificada_en` cambia solo si cambia la hora; cambiar cupo o profe avisa, pero no hace gratis la cancelación |
 | 3 | **Reserva exenta** (espera o clase modificada) a menos de 2 h | Cancelar es gratis y no pierde la clase. Cambiar sigue bloqueado: `FUERA_DE_PLAZO` |
 | 4 | **¿La admin puede pasar el límite semanal** al anotar o mover? El spec solo habla del cupo | Sí, con la misma confirmación que el sobrecupo. Alumno no habilitado: nunca |
@@ -128,15 +128,15 @@ docs/                        SPEC, CASOS_DE_USO, PLAN, GUIA_ADMIN, OPERACION
 
 ### T2.1 Generación (S1, criterio 5)
 **Produce:** `privado.generar_clases(p_horario uuid default null) returns int`. En H4 se le suman las reservas fijas.
-- [ ] Tests: 4 semanas hacia adelante; las 18:00 son 18:00 de Buenos Aires; correr dos veces no agrega nada; una clase cancelada no revive; un día cerrado no genera clases activas; horario o actividad inactivos no generan; no crea clases de hoy que ya empezaron.
-- [ ] Cron diario a las 03:00 de Argentina.
+- [x] Tests: 4 semanas hacia adelante; las 18:00 son 18:00 de Buenos Aires; correr dos veces no agrega nada; una clase cancelada no revive; un día cerrado no genera clases activas; horario o actividad inactivos no generan; no crea clases de hoy que ya empezaron.
+- [x] Cron diario a las 03:00 de Argentina.
 
 ### T2.2 Horarios (D2, D3)
 **Produce:** `guardar_horario(p_id, p_actividad, p_dia_semana, p_hora, p_duracion, p_cupo, p_profe, p_activo) returns uuid`.
-- [ ] Tests al cambiar la hora: actualiza las clases futuras y respeta las editadas a mano, las pasadas y las que ya empezaron; marca `modificada_en`; encola un aviso por anotado.
-- [ ] Tests al desactivar: cancela las clases futuras, termina los turnos fijos y avisa.
-- [ ] Tests: bajar el cupo no saca a nadie; intentar cambiar día o actividad da `DATOS_INVALIDOS`; un alumno recibe `NO_AUTORIZADO`.
-- [ ] Una actividad con historial no se borra, se desactiva.
+- [x] Tests al cambiar la hora: actualiza las clases futuras y respeta las editadas a mano, las pasadas y las que ya empezaron; marca `modificada_en`; encola un aviso por anotado.
+- [x] Tests al desactivar: cancela las clases futuras, termina los turnos fijos y avisa.
+- [x] Tests: bajar el cupo no saca a nadie; intentar cambiar día o actividad da `DATOS_INVALIDOS`; un alumno recibe `NO_AUTORIZADO`.
+- [x] Una actividad con historial no se borra, se desactiva.
 
 ## H3. Reservas, cambios y créditos
 

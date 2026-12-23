@@ -1,0 +1,28 @@
+-- Ayudas compartidas. Se incluyen con \ir después de `begin`: el rollback del test deshace todo.
+create extension if not exists pgtap with schema extensions;
+
+-- Congela la hora. Se escribe en hora de Buenos Aires: '2026-03-02 10:00'.
+create function pg_temp.son_las(p timestamp) returns void language plpgsql as $$
+begin
+  execute format(
+    'create or replace function privado.ahora() returns timestamptz language sql stable set search_path = '''' as %L',
+    format('select timestamptz %L', p at time zone 'America/Argentina/Buenos_Aires'));
+end $$;
+
+create function pg_temp.ba(p timestamptz) returns timestamp language sql as
+  $$ select p at time zone 'America/Argentina/Buenos_Aires' $$;
+
+-- Crea una persona; el id se arma con el número.
+create function pg_temp.id(n int) returns uuid language sql immutable as
+  $$ select ('00000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid $$;
+create function pg_temp.persona(n int, p_rol text default 'alumno') returns uuid language plpgsql as $$
+begin
+  insert into auth.users (id, email, raw_user_meta_data)
+    values (pg_temp.id(n), 'persona' || n || '@test.local', jsonb_build_object('nombre', 'P' || n));
+  update public.perfiles set rol = p_rol where id = pg_temp.id(n);
+  return pg_temp.id(n);
+end $$;
+
+-- Desde acá, las funciones creen que las llama esa persona.
+create function pg_temp.soy(n int) returns void language sql as
+  $$ select set_config('request.jwt.claims', json_build_object('sub', pg_temp.id(n), 'role', 'authenticated')::text, true) $$;

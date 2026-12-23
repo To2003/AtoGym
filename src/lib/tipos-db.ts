@@ -283,7 +283,9 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "guardar_horario":
+{ Args: { "p_actividad": string,"p_activo": boolean,"p_cupo": number,"p_dia_semana": number,"p_duracion": number,"p_hora": string,"p_id": string,"p_profe": string }; Returns: string
+                           }
           }
           Enums: {
             [_ in never]: never
