@@ -271,6 +271,11 @@
       // Number of seconds before the email OTP expires (defaults to 1 hour).
       "otp_expiry": 3600,
 
+      "template": {
+        "confirmation": { "subject": "Confirmá tu email", "content_path": "./supabase/templates/confirmacion.html" },
+        "recovery": { "subject": "Cambiá tu clave", "content_path": "./supabase/templates/recuperacion.html" }
+      },
+
       // Use a production-ready SMTP server
       // "smtp": {
       //   "enabled": true,
@@ -454,6 +459,11 @@
       // Allow dynamic client registration
       "allow_dynamic_registration": false
     }
+  },
+
+  // La llama pg_cron con un secreto propio, no con una sesión.
+  "functions": {
+    "enviar-notificaciones": { "verify_jwt": false }
   },
 
   "edge_runtime": {

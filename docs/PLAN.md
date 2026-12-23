@@ -256,16 +256,16 @@ Sobrio y rápido, sin animaciones.
 ## H7. Emails
 
 ### T7.1 Cola y envío (S4)
-**Produce:** Edge Function `enviar-notificaciones`; `privado.tomar_notificaciones(p_limite int)`, ejecutable solo por `service_role`.
-- [ ] Un cron cada 5 min la llama con `pg_net`; el secreto está en Vault y la función rechaza llamadas sin él.
-- [ ] Plantillas: reserva confirmada, clase cancelada, clase modificada, movido por el gimnasio, entraste desde la espera, se liberó un lugar.
-- [ ] Tests con Brevo simulado: dos corridas a la vez no mandan dos veces; reintenta hasta 3; una falla no afecta la reserva; un aviso de una clase ya empezada no se manda; los nombres se escapan en el HTML.
+**Produce:** Edge Function `enviar-notificaciones`; `privado.tomar_notificaciones(p_limite int)`. La función se conecta directo a la base (`SUPABASE_DB_URL`), así `privado` sigue sin exponerse en la API.
+- [x] Un cron cada 5 min la llama con `pg_net`; el secreto está en Vault y la función rechaza llamadas sin él.
+- [x] Plantillas: reserva confirmada, clase cancelada, clase modificada, movido por el gimnasio, entraste desde la espera, se liberó un lugar.
+- [x] Tests con Brevo simulado: dos corridas a la vez no mandan dos veces; reintenta hasta 3; una falla no afecta la reserva; un aviso de una clase ya empezada no se manda; los nombres se escapan en el HTML.
 
-**Límite a tener en cuenta:** el plan gratis de Brevo tiene tope diario de envíos (verificar el valor vigente en H7). Un feriado con muchos anotados puede acercarse.
+**Límite a tener en cuenta:** el plan gratis de Brevo tiene un tope de 300 envíos por día (centro de ayuda de Brevo, diciembre de 2026). Un feriado con muchos anotados puede acercarse. Al llegar al tope, la función frena y prueba en una hora sin gastar intentos.
 
 ### T7.2 Emails de cuenta
-- [ ] Primero el SMTP de Brevo: sin SMTP propio, el plan gratis de Supabase no deja editar estas plantillas.
-- [ ] Confirmación y recuperación en español, por SMTP de Brevo; pasos y límite de Auth en `docs/OPERACION.md`.
+- [ ] (necesita la cuenta) Primero el SMTP de Brevo: sin SMTP propio, el plan gratis de Supabase no deja editar estas plantillas.
+- [x] Confirmación y recuperación en español, por SMTP de Brevo; pasos y límite de Auth en `docs/OPERACION.md`.
 
 ## H8. Salida a producción
 

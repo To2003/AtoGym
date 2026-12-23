@@ -69,7 +69,7 @@ select pg_temp.son_las('2026-03-30 02:50');
 select privado.aplicar_vencimientos();
 select is(pg_temp.fijos(3), '{}', 'a los 30 lo pierde');
 
-select results_eq($$select jobname::text, schedule from cron.job order by jobname$$,
+select results_eq($$select jobname::text, schedule from cron.job where jobname <> 'enviar-notificaciones' order by jobname$$,
   $$values ('aplicar-vencimientos', '50 5 * * *'), ('generar-clases', '0 6 * * *')$$, 'corre todos los días antes de generar clases');
 
 select * from finish();
