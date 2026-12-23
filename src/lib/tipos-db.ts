@@ -283,10 +283,30 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "agenda":
-{ Args: { "p_cambiando"?: string,"p_desde": string,"p_hasta": string }; Returns: {
+            "admin_alumnos":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "activo": boolean,"apellido": string,"apto_por_vencer": boolean,"apto_vence": string,"cuota_por_vencer": boolean,"email": string,"estado_cuota": string,"habilitado_hasta": string,"id": string,"nombre": string,"plan": number,"rol": string,"saldo": number,"telefono": string
+            }[]
+                           },
+"admin_mover":
+{ Args: { "p_destino": string,"p_forzar"?: boolean,"p_reserva": string }; Returns: string
+                           },
+"admin_quitar":
+{ Args: { "p_reserva": string }; Returns: undefined
+                           },
+"admin_reservar":
+{ Args: { "p_alumno": string,"p_clase": string,"p_forzar"?: boolean }; Returns: string
+                           },
+"agenda":
+{ Args: { "p_cambiando"?: string,"p_desde": string,"p_hasta"?: string }; Returns: {
               "actividad": string,"actividad_nombre": string,"cancelada": boolean,"clase": string,"color": string,"cupo": number,"fin": string,"inicio": string,"libres": number,"perdida": boolean,"posicion_espera": number,"profe": string,"puede_esperar": boolean,"rechazo": string,"reserva": string,"usadas_semana": number
             }[]
+                           },
+"ajustar_creditos":
+{ Args: { "p_alumno": string,"p_delta": number,"p_motivo": string }; Returns: number
+                           },
+"baja_alumno":
+{ Args: { "p_alumno": string }; Returns: undefined
                            },
 "cambiar":
 { Args: { "p_costo_visto": number,"p_destino": string,"p_reserva": string }; Returns: string
@@ -294,8 +314,23 @@ isOneToOne: false
 "cancelar":
 { Args: { "p_costo_visto": number,"p_pierde_visto": boolean,"p_reserva": string }; Returns: undefined
                            },
+"cancelar_clase":
+{ Args: { "p_clase": string,"p_motivo": string,"p_simular"?: boolean }; Returns: number
+                           },
+"cargar_apto":
+{ Args: { "p_alumno": string,"p_vence": string }; Returns: undefined
+                           },
+"cerrar_dias":
+{ Args: { "p_desde": string,"p_hasta": string,"p_motivo": string,"p_simular"?: boolean }; Returns: Record<string, unknown>
+                           },
 "cotizar_cambio":
 { Args: { "p_reserva": string }; Returns: Record<string, unknown>
+                           },
+"crear_clase":
+{ Args: { "p_actividad": string,"p_cupo": number,"p_duracion": number,"p_fecha": string,"p_hora": string,"p_profe": string }; Returns: string
+                           },
+"editar_clase":
+{ Args: { "p_clase": string,"p_cupo": number,"p_duracion": number,"p_hora": string,"p_profe": string }; Returns: undefined
                            },
 "guardar_horario":
 { Args: { "p_actividad": string,"p_activo": boolean,"p_cupo": number,"p_dia_semana": number,"p_duracion": number,"p_hora": string,"p_id": string,"p_profe": string }; Returns: string
@@ -310,8 +345,19 @@ isOneToOne: false
               "actividad": string,"color": string,"dia_semana": number,"duracion_min": number,"hora": string,"horario": string,"lugares": number,"mio": boolean,"profe": string
             }[]
                            },
+"marcar_asistencia":
+{ Args: { "p_estado": string,"p_reserva": string }; Returns: undefined
+                           },
 "mi_resumen":
 { Args: Record<PropertyKey, never>; Returns: Record<string, unknown>
+                           },
+"ocupacion":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "actividad": string,"clases": number,"dia_semana": number,"hora": string,"horario": string,"porcentaje": number
+            }[]
+                           },
+"reactivar_alumno":
+{ Args: { "p_alumno": string }; Returns: undefined
                            },
 "registrar_pago":
 { Args: { "p_alumno": string,"p_fijos_a_quitar"?: (string)[],"p_hasta": string,"p_plan": number }; Returns: {

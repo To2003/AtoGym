@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
-import { hoy, sumarDias } from '../lib/fechas'
+import { hoy } from '../lib/fechas'
 import { codigoDe, pedir } from '../lib/pedidos'
 import { supabase } from '../lib/supabase'
 import type { Database } from '../lib/tipos-db'
@@ -24,19 +24,16 @@ export type Resumen = {
   entrenamientos_mes: number
   apto_vence: string | null
   apto_por_vencer: boolean
+  /** Último día con clases generadas. */
+  agenda_hasta: string
 }
 export type Cotizacion = { costo: number; saldo: number; saldo_despues: number; puede_cambiar: boolean; pierde_clase: boolean }
 type Datos = { hoy: string; clases: Clase[]; resumen: Resumen; cambiando: string | null }
 
-/** Lo que el sistema genera hacia adelante: 4 semanas. */
-export const DIAS_A_LA_VISTA = 28
-
 async function traer(cambiando: string | null): Promise<Datos> {
   const desde = hoy()
   const [clases, resumen] = await Promise.all([
-    pedir(() => supabase.rpc('agenda', {
-      p_desde: desde, p_hasta: sumarDias(desde, DIAS_A_LA_VISTA - 1), ...(cambiando && { p_cambiando: cambiando }),
-    })),
+    pedir(() => supabase.rpc('agenda', { p_desde: desde, ...(cambiando && { p_cambiando: cambiando }) })),
     pedir(() => supabase.rpc('mi_resumen')),
   ])
   return { hoy: desde, clases, resumen: resumen as Resumen, cambiando }

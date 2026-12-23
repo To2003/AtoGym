@@ -234,24 +234,24 @@ Sobrio y rápido, sin animaciones.
 
 ### T6.1 RPC de clases
 **Produce:** `editar_clase(p_clase, p_hora, p_duracion, p_cupo, p_profe)`, `crear_clase(p_actividad, p_fecha, p_hora, p_duracion, p_cupo, p_profe)`, `cancelar_clase(p_clase, p_motivo, p_simular)`, `cerrar_dias(p_desde, p_hasta, p_motivo, p_simular)`.
-- [ ] Tests: con `p_simular` devuelve a cuántos afecta y no cambia nada; cancelar libera la semana de cada anotado, descarta la espera y avisa; los días cerrados no se regeneran.
+- [x] Tests: con `p_simular` devuelve a cuántos afecta y no cambia nada; cancelar libera la semana de cada anotado, descarta la espera y avisa; los días cerrados no se regeneran.
 
 ### T6.2 RPC de alumnos
 **Produce:** `admin_reservar(p_alumno, p_clase, p_forzar)`, `admin_mover(p_reserva, p_destino, p_forzar)`, `admin_quitar(p_reserva)`, `ajustar_creditos(p_alumno, p_delta, p_motivo)`, `marcar_asistencia(p_reserva, p_estado)`, `baja_alumno(p_alumno)`, `reactivar_alumno(p_alumno)`, `cargar_apto(p_alumno, p_vence)`, `admin_alumnos()`, `ocupacion()`.
-- [ ] Tests: sin `p_forzar`, sobrecupo da `SIN_CUPO` y pasar el plan da `LIMITE_SEMANAL`; mover y quitar no cuestan; un ajuste no deja saldo negativo ni va sin motivo; la asistencia se puede corregir; la baja conserva el historial. Dar de baja, quitar y mover liberan el lugar para la lista de espera.
-- [ ] Tests: cada operación queda en `auditoria` con su autor, y todas dan `NO_AUTORIZADO` a un alumno.
+- [x] Tests: sin `p_forzar`, sobrecupo da `SIN_CUPO` y pasar el plan da `LIMITE_SEMANAL`; mover y quitar no cuestan; un ajuste no deja saldo negativo ni va sin motivo; la asistencia se puede corregir; la baja conserva el historial. Dar de baja, quitar y mover liberan el lugar para la lista de espera.
+- [x] Tests: cada operación queda en `auditoria` con su autor, y todas dan `NO_AUTORIZADO` a un alumno.
 
 ### T6.3 Pantallas
-- [ ] `/admin` (hoy, asistencia, pagos vencidos y por vencer, aptos, ocupación), `/admin/agenda`, `/admin/horarios`, `/admin/actividades`, `/admin/alumnos` con ficha, `/admin/config` con valores, días cerrados, avisos y CSV.
-- [ ] E2E: registrar pago y bajar de plan eligiendo fijos; tomar asistencia; cerrar un feriado viendo a cuántos afecta; publicar un aviso y verlo como alumno.
+- [x] `/admin` (hoy, asistencia, pagos vencidos y por vencer, aptos, ocupación), `/admin/agenda`, `/admin/horarios`, `/admin/actividades`, `/admin/alumnos` con ficha, `/admin/config` con valores, días cerrados, avisos y CSV.
+- [x] E2E: registrar pago y bajar de plan eligiendo fijos; tomar asistencia; cerrar un feriado viendo a cuántos afecta; publicar un aviso y verlo como alumno.
 
 ### T6.4 WhatsApp (D12)
 **Produce:** `linkWhatsapp(telefono: string | null, mensaje: string): string | null`.
-- [ ] Tests: `011 15-1234-5678`, `11 1234 5678` y `+54 9 11 1234-5678` dan `5491112345678`; vacío o inválido da `null` y el botón queda deshabilitado.
+- [x] Tests: `011 15-1234-5678`, `11 1234 5678` y `+54 9 11 1234-5678` dan `5491112345678`; vacío o inválido da `null` y el botón queda deshabilitado.
 
 ### T6.5 CSV (D10)
 **Produce:** `aCsv(filas, columnas): string`.
-- [ ] Tests: acentos y `;` se abren bien en Excel en español; comillas y saltos de línea escapados; valores que empiezan con `=`, `+`, `-` o `@` quedan como texto.
+- [x] Tests: acentos y `;` se abren bien en Excel en español; comillas y saltos de línea escapados; valores que empiezan con `=`, `+`, `-` o `@` quedan como texto.
 
 ## H7. Emails
 

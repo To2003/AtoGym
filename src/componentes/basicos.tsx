@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react'
+import { useId, type ComponentProps, type ReactNode } from 'react'
 import { NOMBRE_APP } from '../lib/marca'
 
 /** Pantalla suelta, sin menú: entrar, registro, errores. */
@@ -18,16 +18,19 @@ export function Pantalla({ titulo, children }: { titulo: string; children: React
 
 type CampoProps = Omit<ComponentProps<'input'>, 'name'> & { etiqueta: string; name: string; ayuda?: string }
 
-export function Campo({ etiqueta, ayuda, name, ...resto }: CampoProps) {
+export function Campo({ etiqueta, ayuda, ...resto }: CampoProps) {
+  const id = useId()
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={name} className="font-semibold">{etiqueta}</label>
-      <input id={name} name={name} aria-describedby={ayuda ? `${name}-ayuda` : undefined} className="campo" {...resto} />
-      {ayuda && <p id={`${name}-ayuda`} className="gris text-sm">{ayuda}</p>}
+    <div className="flex min-w-0 flex-col gap-1">
+      <label htmlFor={id} className="font-semibold">{etiqueta}</label>
+      <input id={id} aria-describedby={ayuda ? `${id}-ayuda` : undefined} className="campo" {...resto} />
+      {ayuda && <p id={`${id}-ayuda`} className="gris text-sm">{ayuda}</p>}
     </div>
   )
 }
 
-export function Boton({ claro = false, ...resto }: Omit<ComponentProps<'button'>, 'className'> & { claro?: boolean }) {
-  return <button type="button" className={claro ? 'boton claro' : 'boton'} {...resto} />
+type BotonProps = Omit<ComponentProps<'button'>, 'className'> & { claro?: boolean; chico?: boolean }
+
+export function Boton({ claro = false, chico = false, ...resto }: BotonProps) {
+  return <button type="button" className={`boton${claro ? ' claro' : ''}${chico ? ' chico' : ''}`} {...resto} />
 }

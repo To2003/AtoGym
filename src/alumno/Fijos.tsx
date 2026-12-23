@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Boton } from '../componentes/basicos'
-import { cuando, diaDe, horaDe, hoy, mayuscula } from '../lib/fechas'
+import { cuando, DIAS, diaDe, horaDe, hoy, mayuscula } from '../lib/fechas'
 import { codigoDe, mensajeDe, pedir, type Codigo } from '../lib/pedidos'
 import { supabase } from '../lib/supabase'
 import type { Database } from '../lib/tipos-db'
@@ -13,7 +13,6 @@ type Funciones = Database['public']['Functions']
 type Horario = Funciones['horarios_para_fijar']['Returns'][number]
 type Afuera = Funciones['guardar_turnos_fijos']['Returns'][number]
 
-const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
 const MOTIVOS: Partial<Record<Codigo, string>> = {
   SIN_CUPO: 'está llena',
   LIMITE_SEMANAL: 'ya usaste tus clases de esa semana',

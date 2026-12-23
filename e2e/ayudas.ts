@@ -58,19 +58,29 @@ export async function salir(page: Page) {
 export const enPerfil = (email: string, cambio: string) =>
   db.query(`update public.perfiles set ${cambio} where id = (select id from auth.users where email = $1)`, [email])
 
-/** Alumno habilitado (o lo que diga `cambio`), ya adentro. No pasa por el registro ni por el email. */
-export async function alumno(page: Page, cambio = `plan = 3, habilitado_hasta = privado.hoy() + 40`) {
+const HABILITADO = 'plan = 3, habilitado_hasta = privado.hoy() + 40'
+
+async function crear(apellido: string, cambio: string) {
   const email = `alumno-${crypto.randomUUID()}@test.local`
   const r = await fetch(`${estado.API_URL}/auth/v1/admin/users`, {
     method: 'POST',
     headers: { apikey: estado.SECRET_KEY, 'content-type': 'application/json' },
-    body: JSON.stringify({ email, password: CLAVE, email_confirm: true, user_metadata: { nombre: 'Ana', apellido: 'Paz' } }),
+    body: JSON.stringify({ email, password: CLAVE, email_confirm: true, user_metadata: { nombre: 'Ana', apellido } }),
   })
   const { id } = await r.json()
   if (cambio) await enPerfil(email, cambio)
+  return { id: id as string, email }
+}
+
+/** Alumno que existe, sin entrar. */
+export const nuevoAlumno = async (apellido: string, cambio = HABILITADO) => (await crear(apellido, cambio)).id
+
+/** Alumno habilitado (o lo que diga `cambio`), ya adentro. No pasa por el registro ni por el email. */
+export async function alumno(page: Page, cambio = HABILITADO) {
+  const { id, email } = await crear('Paz', cambio)
   await entrar(page, email)
   await expect(page.getByRole('heading', { name: 'Hola, Ana' })).toBeVisible()
-  return id as string
+  return id
 }
 
 type Clase = { id: string; inicio: string; actividad: string }
@@ -103,6 +113,8 @@ export default async function limpiar() {
     delete from public.reservas where alumno in (select id from ids);
     delete from public.turnos_fijos where alumno in (select id from ids);
     delete from public.avisos where autor in (select id from ids);
+    delete from public.dias_cerrados where motivo like 'E2E %';
+    update public.auditoria set autor = null where autor in (select id from ids);
     delete from public.clases c using public.actividades a where a.id = c.actividad and a.nombre like 'E2E %';
     delete from public.horarios h using public.actividades a where a.id = h.actividad and a.nombre like 'E2E %';
     delete from public.actividades where nombre like 'E2E %';

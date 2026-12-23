@@ -19,10 +19,12 @@ async function cuenta(nombre, apellido) {
 
 const ana = await cuenta('Ana', 'Paz')
 await cuenta('Pendiente', 'Ruiz')
+const admin = await cuenta('Marta', 'Admin')
 const db = new pg.Client(estado.DB_URL)
 await db.connect()
 await db.query(`
-  update public.perfiles set plan = 3, habilitado_hasta = privado.hoy() + 40 where id = '${ana}';
+  update public.perfiles set rol = 'admin' where id = '${admin}';
+  update public.perfiles set telefono = '011 15-1234-5678', plan = 3, habilitado_hasta = privado.hoy() + 40 where id = '${ana}';
   insert into public.actividades (nombre, color) values
     ('Funcional', '#d7263d'), ('Musculación', '#2456e6'), ('Yoga', '#0b8f6a'), ('Spinning', '#8a3ffc');
   insert into public.horarios (actividad, dia_semana, hora, duracion_min, cupo, profe)
@@ -35,9 +37,23 @@ await db.query(`
   -- Otra gente anotada: Spinning siempre lleno, el resto a medias.
   create temp table gente as select gen_random_uuid() as id, n from generate_series(1, 12) n;
   insert into auth.users (id, email) select id, 'gente' || n || '@demo.local' from gente;
+  update public.perfiles p set nombre = (array['Bruno', 'Carla', 'Diego', 'Elena', 'Fede', 'Gabi', 'Hugo', 'Inés', 'Juan', 'Lucía', 'Mateo', 'Nora'])[n],
+    apellido = (array['Acosta', 'Benítez', 'Castro', 'Díaz', 'Funes', 'Gómez', 'Herrera', 'Ibarra', 'Juárez', 'López', 'Muñoz', 'Núñez'])[n],
+    telefono = case when n % 4 <> 0 then '11 5555 00' || lpad(n::text, 2, '0') end, plan = 1 + n % 3,
+    habilitado_hasta = privado.hoy() + (array[20, 5, -3, 30, 2, 25, -25, 40, 12, 8, 15, 28])[n], apto_vence = privado.hoy() + n * 15 - 20
+    from gente g where g.id = p.id;
   insert into public.reservas (clase, alumno, origen)
     select c.id, g.id, 'suelta' from public.clases c join public.actividades a on a.id = c.actividad
     join gente g on g.n <= case when a.nombre = 'Spinning' then c.cupo else 2 + extract(day from c.inicio)::int % 6 end;
+  -- Clases que ya pasaron, para la ocupación y la asistencia.
+  with viejas as (
+    insert into public.clases (horario, fecha_origen, actividad, inicio, fin, cupo, profe)
+    select h.id, f, h.actividad, privado.inicio_de(f, h.hora), privado.inicio_de(f, h.hora) + interval '1 hour', h.cupo, h.profe
+    from public.horarios h cross join lateral (select privado.hoy() - n as f from generate_series(1, 21) n) x
+    where extract(isodow from f) = h.dia_semana returning id, horario, cupo
+  ) insert into public.reservas (clase, alumno, origen, asistencia)
+    select v.id, g.id, 'suelta', case when (g.n + v.cupo) % 6 = 0 then 'ausente' else 'presente' end
+    from viejas v join public.horarios h on h.id = v.horario join gente g on g.n <= least(v.cupo, extract(hour from h.hora)::int - 8 + h.dia_semana);
   -- Ana: una clase en menos de 24 h, otra a 24-48 h y otra más adelante.
   insert into public.reservas (clase, alumno, origen)
     select distinct on (tramo) id, '${ana}'::uuid, 'suelta' from (
@@ -46,7 +62,7 @@ await db.query(`
       from public.clases c join public.actividades a on a.id = c.actividad where a.nombre <> 'Spinning') x
     where tramo is not null order by tramo, inicio;
   insert into public.avisos (titulo, texto, visible_hasta, autor) values
-    ('Traé tu toalla', 'Desde esta semana es obligatoria en todas las clases.', privado.hoy() + 20, '${ana}');
+    ('Traé tu toalla', 'Desde esta semana es obligatoria en todas las clases.', privado.hoy() + 20, '${admin}');
 `)
 await db.end()
-console.log(`Listo. Entrá con ana@demo.local o pendiente@demo.local, clave ${CLAVE}`)
+console.log(`Listo. Entrá con ana@demo.local, pendiente@demo.local o marta@demo.local (panel), clave ${CLAVE}`)

@@ -52,7 +52,7 @@ export function Inicio() {
             <Cuota resumen={datos.resumen} />
             <section>
               <h2>Buscá tu clase</h2>
-              <TiraDias desde={datos.hoy} conClase={new Set(mias.map((c) => diaDe(c.inicio)))}
+              <TiraDias desde={datos.hoy} hasta={datos.resumen.agenda_hasta} conClase={new Set(mias.map((c) => diaDe(c.inicio)))}
                 alElegir={(dia) => void navegar(`/agenda?dia=${dia}`)} />
             </section>
             {despues.length > 0 && (

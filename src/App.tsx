@@ -1,14 +1,17 @@
-import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router'
+import { lazy, Suspense } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { Agenda } from './alumno/Agenda'
 import { Fijos } from './alumno/Fijos'
 import { Historial } from './alumno/Historial'
 import { Inicio } from './alumno/Inicio'
 import { Marco } from './alumno/Marco'
 import { MiPerfil } from './alumno/MiPerfil'
-import { Pantalla } from './componentes/basicos'
 import { Guarda } from './sesion/Guardas'
 import { Entrar, NuevaClave, Recuperar, Registro } from './sesion/pantallas'
 import { ProveedorSesion } from './sesion/Sesion'
+
+// El panel se baja aparte: los alumnos no lo necesitan.
+const Panel = lazy(() => import('./admin/Panel'))
 
 export function App() {
   return (
@@ -31,16 +34,11 @@ export function App() {
             </Route>
           </Route>
           <Route element={<Guarda quien="admin" />}>
-            <Route path="/admin" element={<Admin />} />
+            <Route path="/admin/*" element={<Suspense fallback={<p role="status" className="centro py-7">Cargando…</p>}><Panel /></Suspense>} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </ProveedorSesion>
     </BrowserRouter>
   )
-}
-
-/** Provisoria: el panel real se hace en H6. */
-function Admin() {
-  return <Pantalla titulo="Panel"><Link to="/" className="enlace">Volver</Link></Pantalla>
 }

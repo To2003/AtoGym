@@ -1,8 +1,8 @@
 import * as m from 'motion/react-m'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { diaDe, diaSemana, fechaLarga, horaDe, mayuscula, sumarDias } from '../lib/fechas'
-import { DIAS_A_LA_VISTA, useDatos } from './Datos'
+import { diaDe, diaSemana, fechaLarga, horaDe, mayuscula } from '../lib/fechas'
+import { useDatos } from './Datos'
 import { useHoja } from './Hoja'
 import { Cargando, NoCargo, Pared, rapido, Tarjeta, TiraDias, useMovimiento } from './piezas'
 
@@ -43,7 +43,7 @@ export function Agenda() {
 
   const { hoy, clases, resumen } = datos
   const pedido = parametros.get('dia') ?? ''
-  const dia = pedido >= hoy && pedido <= sumarDias(hoy, DIAS_A_LA_VISTA - 1) && !Number.isNaN(Date.parse(pedido)) ? pedido : hoy
+  const dia = pedido >= hoy && pedido <= resumen.agenda_hasta && !Number.isNaN(Date.parse(pedido)) ? pedido : hoy
   const delDia = clases.filter((c) => diaDe(c.inicio) === dia)
   const visibles = delDia.filter((c) => !actividad || c.actividad === actividad)
   const actividades = [...new Map(clases.map((c) => [c.actividad, c.actividad_nombre]))].sort((a, b) => a[1].localeCompare(b[1]))
@@ -58,7 +58,7 @@ export function Agenda() {
       <Pared titulo="Agenda" costado={resumen.plan && delDia[0] && (
         <span><strong>{delDia[0].usadas_semana} de {resumen.plan}</strong> esa semana</span>
       )}>
-        <TiraDias desde={hoy} elegido={dia} alElegir={elegirDia}
+        <TiraDias desde={hoy} hasta={resumen.agenda_hasta} elegido={dia} alElegir={elegirDia}
           conClase={new Set(clases.filter((c) => c.reserva && !c.cancelada).map((c) => diaDe(c.inicio)))} />
       </Pared>
       {original && (

@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { Boton } from '../componentes/basicos'
 import { cuando, diaCorto, diaDe, diaSemana, fechaLarga, horaDe, numeroDe, sumarDias } from '../lib/fechas'
 import { mensajeDe, type Codigo } from '../lib/pedidos'
-import { DIAS_A_LA_VISTA, type Clase } from './Datos'
+import type { Clase } from './Datos'
 
 const SALIDA = [0.23, 1, 0.32, 1] as const
 
@@ -48,17 +48,19 @@ export function Barra({ saldo, total }: { saldo: number; total: number }) {
   )
 }
 
-export function TiraDias({ desde, elegido, conClase, alElegir }: {
-  desde: string; elegido?: string; conClase: Set<string>; alElegir: (dia: string) => void
+export function TiraDias({ desde, hasta, elegido, conClase, alElegir }: {
+  desde: string; hasta: string; elegido?: string; conClase: Set<string>; alElegir: (dia: string) => void
 }) {
   const tira = useRef<HTMLDivElement>(null)
+  const dias: string[] = []
+  for (let dia = desde; dia <= hasta; dia = sumarDias(dia, 1)) dias.push(dia)
   useEffect(() => {
     const boton = tira.current?.querySelector<HTMLElement>('[aria-pressed=true]')
     if (tira.current && boton) tira.current.scrollLeft = boton.offsetLeft - (tira.current.clientWidth - boton.offsetWidth) / 2
   }, [elegido])
   return (
     <div className="tira" ref={tira} role="group" aria-label="Elegí el día">
-      {Array.from({ length: DIAS_A_LA_VISTA }, (_, i) => sumarDias(desde, i)).map((dia) => (
+      {dias.map((dia) => (
         <button key={dia} type="button" onClick={() => alElegir(dia)} aria-pressed={elegido && dia === elegido ? true : undefined}
           aria-label={`${diaSemana(dia)} ${fechaLarga(dia)}${conClase.has(dia) ? ', tenés clase' : ''}`}>
           {dia === desde ? 'Hoy' : diaCorto(dia)}<b>{numeroDe(dia)}</b>

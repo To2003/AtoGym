@@ -92,7 +92,7 @@ test('/admin es solo para la admin', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Hola, Ana' })).toBeVisible()
   await enPerfil(email, `rol = 'admin'`)
   await page.goto('/admin')
-  await expect(page.getByRole('heading', { name: 'Panel' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^Hoy/ })).toBeVisible()
 })
 
 test('si la base no responde, lo dice y deja reintentar', async ({ page }) => {

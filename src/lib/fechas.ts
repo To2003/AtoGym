@@ -17,6 +17,14 @@ export function sumarDias(dia: string, n: number): string {
   return fecha.toISOString().slice(0, 10)
 }
 
+/** Instante en que empieza un día en el gimnasio. Argentina no cambia la hora. */
+export const comienzoDe = (dia: string) => `${dia}T00:00:00-03:00`
+export const finDeMes = (dia: string) => {
+  const [anio, mes] = dia.split('-').map(Number) as [number, number]
+  return new Date(Date.UTC(anio, mes, 0)).toISOString().slice(0, 10)
+}
+export const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
+
 /** "31 de diciembre" */
 export const fechaLarga = formato({ day: 'numeric', month: 'long' })
 /** "jueves" */

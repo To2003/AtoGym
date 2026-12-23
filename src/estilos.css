@@ -127,6 +127,8 @@
   }
   .boton.claro { background: transparent; color: var(--color-goma); }
   .boton:disabled { opacity: 0.55; }
+  .boton.chico { min-height: 2.75rem; padding-block: 0.25rem; padding-inline: 1rem; border-radius: 0.75rem; font-size: 0.9375rem; }
+  .boton[aria-pressed='true'] { background: var(--color-pared); }
   .cartel {
     background: var(--color-goma);
     color: #fff;
@@ -335,6 +337,28 @@
 
   .boton:active:not(:disabled) { transform: scale(0.97); }
   .clase:active:not(:disabled) { transform: scale(0.985); }
+
+  /* Panel: sobrio, ancho en la compu y sin animaciones. */
+  .admin { flex: 1; display: flex; flex-direction: column; }
+  .admin .centro { max-width: 62rem; }
+  .admin .boton,
+  .admin .aviso-corto { transition: none; }
+  .admin .boton:active { transform: none; }
+  .admin .aviso-corto { bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
+  .admin .piso { gap: 2rem; padding-bottom: 5rem; }
+  .admin .campo { width: 100%; background: #fff; }
+  .admin .boton { justify-self: start; align-self: start; }
+  .menu { position: sticky; top: 0; z-index: 3; border-bottom: 2px solid var(--color-goma); background: var(--color-pared); }
+  .admin input { accent-color: var(--color-goma); }
+  .menu nav { position: relative; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; margin-inline: -0.75rem; }
+  .menu a { flex: none; display: flex; align-items: center; min-height: 3rem; padding-inline: 0.75rem; font-weight: 600; }
+  .menu a[aria-current] { background: var(--color-goma); color: #fff; }
+  .menu a:focus-visible { outline-offset: -4px; }
+  .formu { display: grid; gap: 0.875rem; }
+  .formu .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.875rem; }
+  .caja { display: grid; gap: 0.875rem; padding: 1rem; border: 2px solid var(--color-goma); border-radius: 0.75rem; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .color { flex: none; width: 0.875rem; height: 0.875rem; border: 2px solid var(--color-goma); border-radius: 4px; }
 
   /* Menos movimiento: queda solo el fundido. */
   @media (prefers-reduced-motion: reduce) {
