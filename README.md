@@ -5,6 +5,7 @@ Sistema de turnos para gimnasio. Vite + React y Supabase, sin servidor propio.
 ```bash
 npm install
 npm run db:start
+npm run demo   # opcional: alumna, clases y gente de ejemplo
 npm run dev
 ```
 

@@ -206,10 +206,10 @@ Reemplaza la lista completa. Devuelve las fechas que quedaron afuera, con motivo
 
 ## H5. Diseño y pantallas del alumno
 
-**Antes de empezar necesito:** logo, colores y fotos reales del gimnasio.
+Hecho con nombre y color provisorios. El color se cambia en `src/estilos.css` (`--color-pared`) y en `theme-color` de `index.html`. Faltan logo y fotos reales.
 
 ### T5.1 Dirección visual, con `frontend-design`
-- [ ] Propuesta navegable: paleta, tipografía, tarjeta de clase, barra con discos y tira de días. **Freno y espero tu OK.**
+- [x] Propuesta navegable: paleta, tipografía, tarjeta de clase, barra con discos y tira de días. Aprobada en naranja provisorio: `docs/diseno/propuesta.html`.
 
 ### T5.2 Pantallas
 | Ruta | Casos | Contenido |
@@ -220,13 +220,13 @@ Reemplaza la lista completa. Devuelve las fechas que quedaron afuera, con motivo
 | `/historial` | A10 | clases y movimientos |
 | `/perfil` | A2 | datos y salir |
 
-- [ ] Un mapa único de código a mensaje que diga qué hacer (`SIN_CUPO`: "Se llenó recién. Anotate en la lista de espera").
-- [ ] Estados vacío, cargando, error y sin conexión en cada pantalla.
-- [ ] E2E: reservar en 3 toques o menos; cancelar y cambiar mostrando antes el costo; cancelar sin saldo avisa que pierde la clase; un pendiente no ve botones; navegador en `Europe/Madrid` muestra la hora argentina.
+- [x] Un mapa único de código a mensaje que diga qué hacer (`SIN_CUPO`: "Se llenó recién. Anotate en la lista de espera").
+- [x] Estados vacío, cargando, error y sin conexión en cada pantalla.
+- [x] E2E: reservar en 3 toques o menos; cancelar y cambiar mostrando antes el costo; cancelar sin saldo avisa que pierde la clase; un pendiente no ve botones; navegador en `Europe/Madrid` muestra la hora argentina.
 
 ### T5.3 Movimiento, con `animate` y `emil-design-eng`
-- [ ] Los cuatro momentos del punto 15 del spec.
-- [ ] E2E: si el servidor rechaza, no hay animación de éxito; con `prefers-reduced-motion` no hay desplazamientos.
+- [x] Los cuatro momentos del punto 15 del spec.
+- [x] E2E: si el servidor rechaza, no hay animación de éxito; con `prefers-reduced-motion` no hay desplazamientos.
 
 ## H6. Panel `/admin`
 

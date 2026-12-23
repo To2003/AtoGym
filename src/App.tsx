@@ -1,9 +1,14 @@
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router'
-import { Boton, Pantalla } from './componentes/basicos'
-import { supabase } from './lib/supabase'
+import { Agenda } from './alumno/Agenda'
+import { Fijos } from './alumno/Fijos'
+import { Historial } from './alumno/Historial'
+import { Inicio } from './alumno/Inicio'
+import { Marco } from './alumno/Marco'
+import { MiPerfil } from './alumno/MiPerfil'
+import { Pantalla } from './componentes/basicos'
 import { Guarda } from './sesion/Guardas'
 import { Entrar, NuevaClave, Recuperar, Registro } from './sesion/pantallas'
-import { ProveedorSesion, usePerfil } from './sesion/Sesion'
+import { ProveedorSesion } from './sesion/Sesion'
 
 export function App() {
   return (
@@ -17,7 +22,13 @@ export function App() {
           </Route>
           <Route path="/nueva-clave" element={<NuevaClave />} />
           <Route element={<Guarda quien="cuenta" />}>
-            <Route index element={<Inicio />} />
+            <Route element={<Marco />}>
+              <Route index element={<Inicio />} />
+              <Route path="/agenda" element={<Agenda />} />
+              <Route path="/fijos" element={<Fijos />} />
+              <Route path="/historial" element={<Historial />} />
+              <Route path="/perfil" element={<MiPerfil />} />
+            </Route>
           </Route>
           <Route element={<Guarda quien="admin" />}>
             <Route path="/admin" element={<Admin />} />
@@ -29,21 +40,7 @@ export function App() {
   )
 }
 
-/** Provisoria: la pantalla real se hace en H5. */
-function Inicio() {
-  const perfil = usePerfil()
-  return (
-    <Pantalla titulo={`Hola, ${perfil.nombre || 'qué tal'}`}>
-      {!perfil.habilitado_hasta && perfil.rol === 'alumno' && (
-        <p>Tu cuenta está pendiente. Cuando el gimnasio registre tu pago vas a poder reservar.</p>
-      )}
-      {perfil.rol === 'admin' && <Link to="/admin" className="font-medium underline underline-offset-4">Ir al panel</Link>}
-      <Boton onClick={() => void supabase.auth.signOut({ scope: 'local' })}>Salir</Boton>
-    </Pantalla>
-  )
-}
-
 /** Provisoria: el panel real se hace en H6. */
 function Admin() {
-  return <Pantalla titulo="Panel"><Link to="/" className="font-medium underline underline-offset-4">Volver</Link></Pantalla>
+  return <Pantalla titulo="Panel"><Link to="/" className="enlace">Volver</Link></Pantalla>
 }

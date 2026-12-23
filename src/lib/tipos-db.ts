@@ -285,7 +285,7 @@ isOneToOne: false
           Functions: {
             "agenda":
 { Args: { "p_cambiando"?: string,"p_desde": string,"p_hasta": string }; Returns: {
-              "actividad": string,"actividad_nombre": string,"cancelada": boolean,"clase": string,"color": string,"cupo": number,"fin": string,"inicio": string,"libres": number,"perdida": boolean,"posicion_espera": number,"profe": string,"rechazo": string,"reserva": string
+              "actividad": string,"actividad_nombre": string,"cancelada": boolean,"clase": string,"color": string,"cupo": number,"fin": string,"inicio": string,"libres": number,"perdida": boolean,"posicion_espera": number,"profe": string,"puede_esperar": boolean,"rechazo": string,"reserva": string,"usadas_semana": number
             }[]
                            },
 "cambiar":

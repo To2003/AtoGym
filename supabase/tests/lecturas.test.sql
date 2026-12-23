@@ -1,6 +1,6 @@
 begin;
 \ir ayudas.psql
-select plan(17);
+select plan(20);
 
 select pg_temp.son_las('2026-03-02 10:00'); -- lunes
 select pg_temp.alumno(1, 1), pg_temp.alumno(2, 3), pg_temp.persona(3), pg_temp.persona(4);
@@ -21,6 +21,9 @@ select results_eq($$select reserva from a where clase = pg_temp.id(1)$$, $$value
 select results_eq($$select posicion_espera from a where clase = pg_temp.id(2)$$, array[2], 'y mi posición en la espera');
 select results_eq($$select rechazo from a$$, array['FUERA_DE_PLAZO', 'YA_RESERVADA', 'LIMITE_SEMANAL', 'CLASE_CANCELADA', 'LIMITE_SEMANAL'],
   'dice por qué no puedo reservar cada una');
+select results_eq($$select puede_esperar from a$$, array[false, false, true, false, false], 'a la espera solo se entra si está llena');
+select results_eq($$select distinct usadas_semana from a$$, array[1], 'cuántas clases de la semana lleva usadas');
+select results_eq($$select costo, saldo, saldo_despues from public.cotizar_cambio(pg_temp.id(1001))$$, $$values (0, 2, 2)$$, 'cotizar dice con cuánto queda');
 select results_eq($$select rechazo from public.agenda('2026-03-02', '2026-03-08', pg_temp.id(1001))$$,
   array['FUERA_DE_PLAZO', 'YA_RESERVADA', 'SIN_CUPO', 'CLASE_CANCELADA', null], 'si estoy cambiando esa reserva, no la cuenta en la semana');
 select results_eq($$select rechazo from public.agenda('2026-03-08', '2026-03-08', pg_temp.id(1002))$$, array['LIMITE_SEMANAL'],

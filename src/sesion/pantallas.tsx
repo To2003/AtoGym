@@ -8,7 +8,7 @@ import { SinDatos } from './Guardas'
 import { useSesion } from './Sesion'
 
 type ErrorAuth = { code?: string | undefined; name?: string }
-const enlace = 'font-medium underline underline-offset-4'
+const enlace = 'enlace self-start'
 const aca = (ruta: string) => `${window.location.origin}${ruta}`
 
 /** Un envío por vez, con el error a la vista. `enviar` devuelve el error o null. */
@@ -31,7 +31,7 @@ function Formulario({ envio, boton, children }: { envio: ReturnType<typeof useEn
   return (
     <form onSubmit={envio.onSubmit} className="flex flex-col gap-4">
       {children}
-      {envio.error && <p role="alert" className="text-red-700">{mensajeDeAuth(envio.error)}</p>}
+      {envio.error && <p role="alert" className="alerta">{mensajeDeAuth(envio.error)}</p>}
       <Boton type="submit" disabled={envio.enviando}>{envio.enviando ? 'Un segundo…' : boton}</Boton>
     </form>
   )
@@ -53,7 +53,7 @@ export function Entrar() {
   return (
     <Pantalla titulo={`Entrá a ${NOMBRE_APP}`}>
       {estado.tipo === 'afuera' && estado.baja && (
-        <p role="alert" className="text-red-700">Tu cuenta está dada de baja. Hablá con el gimnasio para reactivarla.</p>
+        <p role="alert" className="alerta">Tu cuenta está dada de baja. Hablá con el gimnasio para reactivarla.</p>
       )}
       <Formulario envio={envio} boton="Entrar">
         <CampoEmail />

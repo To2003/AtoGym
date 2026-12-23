@@ -7,6 +7,7 @@
     "node": ">=22"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "5.3.1",
     "@supabase/supabase-js": "2.121.0",
     "motion": "15.0.3",
     "react": "19.3.1",
@@ -36,6 +37,7 @@
     "db:start": "supabase start && npm run env:local",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
+    "demo": "node scripts/demo.mjs",
     "env:local": "node scripts/env-local.mjs",
     "db:tipos": "supabase gen types typescript > src/lib/tipos-db.ts",
     "test:unit": "vitest run --project unit",

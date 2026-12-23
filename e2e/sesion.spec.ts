@@ -1,10 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { CLAVE, cuentaLista, db, emailNuevo, enPerfil, enlaceDelEmail, entrar, registrar } from './ayudas'
+import { CLAVE, cuentaLista, db, emailNuevo, enPerfil, enlaceDelEmail, entrar, registrar, salir } from './ayudas'
 
-test.afterAll(async () => {
-  await db.query(`delete from auth.users where email like 'e2e-%@test.local'`)
-  await db.end()
-})
 
 test('registro, confirmación y cuenta pendiente', async ({ page }) => {
   const email = emailNuevo()
@@ -69,11 +65,10 @@ test('recuperar la clave', async ({ page }) => {
   await page.goto(enlace)
   await page.getByLabel('Clave nueva').fill('clave-distinta-2')
   await page.getByRole('button', { name: 'Guardar clave' }).click()
-  await page.getByRole('button', { name: 'Salir' }).click()
+  await salir(page)
   await entrar(page, email, 'clave-distinta-2')
   await expect(page.getByRole('heading', { name: 'Hola, Ana' })).toBeVisible()
-  await page.getByRole('button', { name: 'Salir' }).click()
-  await expect(page).toHaveURL(/\/entrar/)
+  await salir(page)
   await page.goto(enlace)
   await expect(page.getByRole('heading', { name: 'Ese enlace ya no sirve' })).toBeVisible()
 })

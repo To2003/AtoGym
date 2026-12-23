@@ -10,7 +10,7 @@ type Estado =
   | { tipo: 'error' }
   | { tipo: 'adentro'; perfil: Perfil }
 
-type Contexto = { estado: Estado; reintentar: () => void }
+type Contexto = { estado: Estado; reintentar: () => void; cambiarPerfil: (perfil: Perfil) => void }
 const ContextoSesion = createContext<Contexto | null>(null)
 
 export function ProveedorSesion({ children }: { children: ReactNode }) {
@@ -55,7 +55,9 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     setIntento((n) => n + 1)
   }, [])
 
-  return <ContextoSesion value={{ estado, reintentar }}>{children}</ContextoSesion>
+  const cambiarPerfil = useCallback((perfil: Perfil) => setEstado({ tipo: 'adentro', perfil }), [])
+
+  return <ContextoSesion value={{ estado, reintentar, cambiarPerfil }}>{children}</ContextoSesion>
 }
 
 export function useSesion(): Contexto {

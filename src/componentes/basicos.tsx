@@ -1,10 +1,17 @@
 import type { ComponentProps, ReactNode } from 'react'
+import { NOMBRE_APP } from '../lib/marca'
 
+/** Pantalla suelta, sin menú: entrar, registro, errores. */
 export function Pantalla({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-4 p-6">
-      <h1 className="text-2xl font-bold">{titulo}</h1>
-      {children}
+    <main className="flex-1">
+      <header className="pared">
+        <div className="centro pb-8">
+          <span className="logo">{NOMBRE_APP}</span>
+          <h1 className="enorme mt-14">{titulo}</h1>
+        </div>
+      </header>
+      <div className="centro flex flex-col gap-4 py-7">{children}</div>
     </main>
   )
 }
@@ -14,25 +21,13 @@ type CampoProps = Omit<ComponentProps<'input'>, 'name'> & { etiqueta: string; na
 export function Campo({ etiqueta, ayuda, name, ...resto }: CampoProps) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={name} className="font-medium">{etiqueta}</label>
-      <input
-        id={name}
-        name={name}
-        aria-describedby={ayuda ? `${name}-ayuda` : undefined}
-        className="min-h-12 rounded-lg border border-neutral-500 px-3 text-base"
-        {...resto}
-      />
-      {ayuda && <p id={`${name}-ayuda`} className="text-sm text-neutral-600">{ayuda}</p>}
+      <label htmlFor={name} className="font-semibold">{etiqueta}</label>
+      <input id={name} name={name} aria-describedby={ayuda ? `${name}-ayuda` : undefined} className="campo" {...resto} />
+      {ayuda && <p id={`${name}-ayuda`} className="gris text-sm">{ayuda}</p>}
     </div>
   )
 }
 
-export function Boton({ className = '', ...resto }: ComponentProps<'button'>) {
-  return (
-    <button
-      type="button"
-      className={`min-h-12 rounded-lg bg-neutral-900 px-4 font-semibold text-white disabled:opacity-60 ${className}`}
-      {...resto}
-    />
-  )
+export function Boton({ claro = false, ...resto }: Omit<ComponentProps<'button'>, 'className'> & { claro?: boolean }) {
+  return <button type="button" className={claro ? 'boton claro' : 'boton'} {...resto} />
 }
