@@ -264,6 +264,7 @@ Sobrio y rápido, sin animaciones.
 **Límite a tener en cuenta:** el plan gratis de Brevo tiene tope diario de envíos (verificar el valor vigente en H7). Un feriado con muchos anotados puede acercarse.
 
 ### T7.2 Emails de cuenta
+- [ ] Primero el SMTP de Brevo: sin SMTP propio, el plan gratis de Supabase no deja editar estas plantillas.
 - [ ] Confirmación y recuperación en español, por SMTP de Brevo; pasos y límite de Auth en `docs/OPERACION.md`.
 
 ## H8. Salida a producción
