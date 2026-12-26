@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ato: propuesta visual</title>
+<meta name="claude:search" content="Prototipo navegable de una app de turnos para gimnasio, en español. Se puede reservar, cancelar, cambiar de clase, entrar a la lista de espera y elegir turnos fijos. Los créditos son discos negros en una barra apoyada sobre una pared de color, que se puede cambiar.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap">
+<style>
+:root{color-scheme:light;--pared:#ff7a3d;--goma:#17130f;--gris:#6a645d;--linea:#d9d4cd;--piso:#fff;--rojo:#b3141f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--pared);color:var(--goma);font:16px/1.45 Archivo,system-ui,sans-serif;transition:background-color .25s}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit;-webkit-tap-highlight-color:transparent}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--goma);outline-offset:3px;border-radius:6px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+h1,h2,.hora,.num{font-stretch:122%;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+
+.mesa{min-height:100dvh;display:grid;grid-template-columns:minmax(0,430px) 400px;gap:72px;justify-content:center;align-items:center;padding:28px}
+.nota h1{font-size:40px;margin-bottom:16px}
+.nota p{max-width:40ch;margin-bottom:22px}
+.muestras{display:flex;gap:10px;flex-wrap:wrap}
+.muestras button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 8px;border:2px solid var(--goma);border-radius:999px;font-weight:600}
+.muestras i{width:26px;height:26px;border-radius:50%;border:2px solid var(--goma)}
+.muestras [aria-pressed=true]{background:var(--goma);color:#fff}
+.prueba{margin-top:28px}.prueba li{padding:9px 0;border-top:2px solid var(--goma);max-width:40ch}
+
+.app{position:relative;height:min(844px,calc(100dvh - 56px));background:var(--piso);border:9px solid var(--goma);border-radius:46px;overflow:hidden;display:flex;flex-direction:column}
+.vista{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.vista::-webkit-scrollbar{display:none}
+.pared{background:var(--pared);padding:26px 22px 0;transition:background-color .25s}
+.fila{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.marca{font-size:22px;font-weight:900;font-stretch:125%;letter-spacing:-.04em}
+.yo{width:44px;height:44px;border-radius:50%;border:2px solid var(--goma);display:grid;place-items:center;font-weight:700}
+.proxima{padding:26px 0 18px}
+.proxima h2{font-size:46px;margin:4px 0 8px}
+.ver{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.zona{padding:20px 22px 28px}
+.zona h3,.sub{font-size:18px;font-weight:700;margin:26px 0 10px}
+.zona h3:first-child{margin-top:0}
+.gris{color:var(--gris)}
+
+/* Barra: apoyada en el zócalo, donde la pared toca el piso */
+.barra{position:relative;height:104px;display:flex;align-items:center;padding-left:34px;gap:5px}
+.barra::before{content:"";position:absolute;left:-22px;right:26px;height:9px;top:calc(50% - 4.5px);background:#8d8983;border-radius:0 5px 5px 0}
+.barra::after{content:"";position:absolute;left:14px;width:13px;height:30px;background:#8d8983;border-radius:3px}
+.disco{position:relative;z-index:1;width:27px;height:100px;border-radius:7px;background:var(--goma);display:grid;place-items:center}
+.disco::after{content:"";width:3px;height:66px;border-radius:2px;background:#4b443d}
+.vacio{background:none;border:2px dashed var(--goma);opacity:.55}.vacio::after{display:none}
+.muro-barra{position:relative;margin:0 -22px;padding:0 22px;background:linear-gradient(var(--pared) 0 50%,var(--piso) 50%)}
+.saldo{display:flex;align-items:baseline;gap:10px;margin-top:8px}.saldo .num{font-size:40px}
+
+.item{display:grid;grid-template-columns:78px 1fr auto;gap:12px;align-items:center;width:100%;min-height:64px;padding:12px 0;border-top:1px solid var(--linea)}
+.hora{font-size:22px}
+.aviso{background:var(--goma);color:#fff;padding:16px 18px;border-radius:4px 18px 18px 18px}
+.aviso strong{display:block;margin-bottom:2px}
+
+.dias{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;margin:16px -22px 0;padding:0 22px 18px;scrollbar-width:none}
+.dias button{flex:none;scroll-snap-align:center;width:54px;height:70px;border-radius:14px;display:grid;place-content:center;text-align:center;font-size:14px;font-weight:600}
+.dias b{display:block;font-size:22px;font-weight:800;font-stretch:115%;line-height:1.1}
+.dias [aria-pressed=true]{background:var(--goma);color:#fff}
+.dias .punto::after{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;margin:3px auto 0}
+
+.clase{display:grid;grid-template-columns:70px 1fr;gap:14px;width:100%;padding:16px;margin:0 0 10px;border-radius:18px;border:2px solid var(--linea);background:var(--piso)}
+.clase.mia{background:var(--pared);border-color:var(--goma)}
+.clase.pasada{opacity:.55}
+.clase h3{margin:0;font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px}
+.clase h3 i{width:14px;height:14px;border-radius:4px;background:var(--c);border:2px solid var(--goma)}
+.lugares{display:flex;flex-wrap:wrap;gap:4px;margin:9px 0 6px}
+.lugares i{width:11px;height:11px;border-radius:50%;border:2px solid #8b857d}
+.lugares .o{background:var(--c);border-color:var(--c)}
+.mia .lugares i{border-color:var(--goma)}.mia .lugares .o{background:rgb(0 0 0/.42);border-color:transparent}
+.lugares .yo-ahi{background:var(--goma)!important;border-color:var(--goma)!important}
+.estado{font-weight:600;font-size:15px}
+.cambiando{background:var(--goma);color:#fff;padding:12px 22px;display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:15px}
+.cambiando button{text-decoration:underline;min-height:44px;font-weight:700;flex:none}
+
+.fijo{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;width:100%;min-height:64px;padding:10px 0;border-top:1px solid var(--linea)}
+.fijo:disabled{cursor:default;color:var(--gris)}
+.tic{width:34px;height:34px;border-radius:10px;border:2px solid var(--goma);display:grid;place-items:center;font-weight:900}
+.fijo:disabled .tic{border-color:var(--linea)}
+[aria-pressed=true]>.tic{background:var(--pared)}
+
+.nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--goma);background:var(--piso);padding:6px 8px 12px}
+.nav button{min-height:52px;border-radius:14px;display:grid;place-content:center;justify-items:center;gap:3px;font-size:13px;font-weight:600}
+.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.nav [aria-current]{background:var(--pared)}
+
+.velo{position:absolute;inset:0;background:rgb(23 19 15/.55);opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
+.hoja{position:absolute;inset:auto 0 0;z-index:6;background:var(--piso);border-radius:26px 26px 0 0;padding:24px 22px 26px;transform:translateY(102%);transition:transform .26s cubic-bezier(.2,.8,.2,1);visibility:hidden;max-height:92%;overflow-y:auto}
+.abierta .velo{opacity:1;pointer-events:auto}.abierta .hoja{transform:none;visibility:visible}
+.hoja h2{font-size:28px;margin-bottom:6px}
+.hoja .barra{margin:14px 0 4px}
+.hoja .costo{font-size:20px;font-weight:700}
+.boton{display:block;width:100%;min-height:54px;border-radius:16px;background:var(--goma);color:#fff;font-weight:700;font-size:17px;text-align:center;margin-top:12px;transition:transform .12s}
+.boton:active{transform:scale(.98)}
+.boton.claro{background:none;color:var(--goma);border:2px solid var(--goma)}
+.boton:disabled{opacity:.6}
+.alerta{color:var(--rojo);font-weight:600}
+.pan{position:absolute;left:16px;right:16px;bottom:92px;z-index:7;background:var(--goma);color:#fff;border-radius:16px;padding:14px 18px;font-weight:600;opacity:0;transform:translateY(12px);transition:.2s;pointer-events:none}
+.pan.si{opacity:1;transform:none}
+
+@media(max-width:920px){
+  .mesa{display:flex;flex-direction:column;gap:0;padding:0;align-items:stretch}
+  .nota{order:-1;padding:8px 14px;border-bottom:2px solid var(--goma)}
+  .nota h1,.nota p,.prueba{display:none}
+  .muestras{flex-wrap:nowrap}.muestras button{flex:1;justify-content:center;padding:0 6px;font-size:14px}
+  .muestras i{width:18px;height:18px}
+  .app{border:0;border-radius:0;height:calc(100dvh - 62px)}
+}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="mesa">
+  <div class="app" id="app">
+    <main class="vista" id="vista"></main>
+    <nav class="nav" id="nav" aria-label="Secciones"></nav>
+    <div class="velo" id="velo"></div>
+    <div class="hoja" id="hoja" role="dialog" aria-modal="true" aria-labelledby="hoja-t" tabindex="-1"></div>
+    <div class="pan" id="pan" role="status"></div>
+  </div>
+  <aside class="nota">
+    <h1>La pared del gimnasio</h1>
+    <p>Un color pleno arriba, el piso blanco abajo y la barra apoyada donde se juntan. Cada disco es un crédito. Cambiá el color para ver cómo queda.</p>
+    <div class="muestras" id="muestras"></div>
+    <ul class="prueba">
+      <li>Reservá una clase del jueves en Agenda.</li>
+      <li>Cancelá la de hoy: cuesta 2 créditos y salen 2 discos.</li>
+      <li>Anotate en la espera de Spinning, que está lleno.</li>
+      <li>Los datos son de ejemplo: es miércoles a las 10:00.</li>
+    </ul>
+  </aside>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s), quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const PAREDES=[['Naranja','#ff7a3d'],['Turquesa','#3fc7b4'],['Rosa','#ff94b8']];
+const COLOR={Funcional:'#d7263d',Musculación:'#2456e6',Yoga:'#0b8f6a',Spinning:'#8a3ffc'};
+const DIAS=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'], LARGO=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+// día: 0 = lunes 9. Hoy es miércoles 11 a las 10:00.
+const HOY=2, AHORA=2*24+10, PLAN=3, TOTAL=4;
+const clases=[[0,'18:00','Funcional','Leo',12,12],[1,'19:00','Yoga','Caro',10,7],
+ [2,'08:00','Musculación','Leo',8,6],[2,'18:00','Funcional','Leo',12,9,1],[2,'19:00','Spinning','Mara',10,10],[2,'20:00','Yoga','Caro',10,4],
+ [3,'08:00','Musculación','Leo',8,3],[3,'18:00','Funcional','Leo',12,8],[3,'19:00','Spinning','Mara',10,10],[3,'20:30','Yoga','Caro',10,9],
+ [4,'09:00','Yoga','Caro',10,2],[4,'18:00','Funcional','Leo',12,11,1],[4,'19:00','Musculación','Leo',8,5],
+ [5,'10:00','Funcional','Mara',12,6],[5,'11:00','Spinning','Mara',10,7]]
+ .map(([dia,hora,act,profe,cupo,ocup,mia],id)=>({id,dia,hora,act,profe,cupo,ocup,mia:!!mia,perdida:false,espera:0,cola:2}));
+const fijos=[['Lunes 18:00','Funcional',3],['Martes 19:00','Yoga',4],['Miércoles 18:00','Funcional',2,1],['Jueves 19:00','Spinning',0],['Viernes 18:00','Funcional',1,1],['Viernes 19:00','Musculación',3]]
+ .map(([cuando,act,libres,mio],id)=>({id,cuando,act,libres,mio:!!mio}));
+const movs=[['Martes 10','Cancelaste Yoga con 30 horas','−1']];
+let vista='inicio', dia=3, saldo=3, cambio=null, volverA=null;
+
+const falta=c=>c.dia*24+ +c.hora.slice(0,2)+c.hora.slice(3)/60-AHORA;
+const costo=c=>{const h=falta(c);return h>=48?0:h>=24?1:2};
+const usadas=()=>clases.filter(c=>c.mia||c.perdida).length;
+const cuando=c=>c.dia===HOY?'Hoy':c.dia===HOY+1?'Mañana':DIAS[c.dia]+' '+(9+c.dia);
+const cr=n=>n===1?'1 crédito':n+' créditos';
+const quedan=n=>n===0?'No te quedan créditos':n===1?'Te queda 1 crédito':`Te quedan ${n} créditos`;
+const barra=q=>`<div class="barra" role="img" aria-label="${q} de ${TOTAL} créditos">${Array.from({length:TOTAL},(_,i)=>`<i class="disco ${i<q?'':'vacio'}"></i>`).join('')}</div>`;
+const lugares=c=>`<span class="lugares" aria-hidden="true">${Array.from({length:c.cupo},(_,i)=>`<i class="${i<c.ocup?(c.mia&&i===c.ocup-1?'yo-ahi':'o'):''}"></i>`).join('')}</span>`;
+function estado(c){
+  if(falta(c)<=0)return 'Ya pasó';
+  if(c.mia)return 'Estás anotado';
+  if(c.espera)return `En espera: sos el ${c.espera}.º`;
+  const l=c.cupo-c.ocup;
+  return l===0?'Llena. Podés esperar un lugar':l===1?'Queda 1 lugar':`Quedan ${l} lugares`;
+}
+
+const VISTAS={
+inicio(){
+  const mias=clases.filter(c=>c.mia&&falta(c)>0), p=mias[0];
+  return `<section class="pared"><div class="fila"><span class="marca">Ato</span><span class="yo" aria-label="Tu perfil">AP</span></div>
+  <div class="proxima">${p?`<p>Hola, Ana. Tu próxima clase:</p><h2>${cuando(p)} ${p.hora}</h2><p><strong>${p.act}</strong> con ${p.profe}</p><button class="ver" data-clase="${p.id}">Cambiar o cancelar</button>`:`<p>Hola, Ana.</p><h2>No tenés clases reservadas</h2><p>Elegí una en la agenda.</p>`}</div>
+  <div class="muro-barra">${barra(saldo)}</div></section>
+  <section class="zona"><div class="saldo"><span class="num">${saldo}</span><span>${saldo===1?'crédito':'créditos'} para cambios este mes</span></div>
+  <h3>Después</h3>${mias.slice(1).map(c=>`<button class="item" data-clase="${c.id}"><span class="hora">${c.hora}</span><span><strong>${c.act}</strong><br><span class="gris">${cuando(c)}, con ${c.profe}</span></span><span class="gris">Ver</span></button>`).join('')||'<p class="gris">Nada más esta semana. Reservá en la agenda.</p>'}
+  <h3>Cartelera</h3><div class="aviso"><strong>El lunes 23 cerramos por feriado</strong>Las clases de ese día se cancelan y no te cuentan en la semana.</div>
+  <h3>Este mes entrenaste 5 veces</h3><p class="gris">Tu cuota está al día hasta el 31 de marzo.</p></section>`},
+agenda(){
+  return `<section class="pared"><div class="fila"><h1 style="font-size:32px">Agenda</h1><span><strong>${usadas()} de ${PLAN}</strong> esta semana</span></div>
+  <div class="dias">${DIAS.map((d,i)=>`<button data-dia="${i}" class="${clases.some(c=>c.dia===i&&c.mia)?'punto':''}" aria-pressed="${i===dia}">${d}<b>${9+i}</b></button>`).join('')}</div></section>
+  ${cambio!==null?`<div class="cambiando"><span>¿A qué clase te cambiás?</span><button data-no-cambiar>Dejar como está</button></div>`:''}
+  <section class="zona" id="lista">${clases.filter(c=>c.dia===dia).map(tarjeta).join('')||'<p><strong>No hay clases este día.</strong><br>Probá con otro de la semana.</p>'}</section>`},
+fijos(){
+  const n=fijos.filter(f=>f.mio).length;
+  return `<section class="pared"><h1 style="font-size:32px">Turnos fijos</h1><p style="padding:10px 0 22px">Te reservamos estos horarios todas las semanas. Elegiste <strong>${n} de ${PLAN}</strong>.</p></section>
+  <section class="zona">${fijos.map(f=>`<button class="fijo" data-fijo="${f.id}" aria-pressed="${f.mio}" ${!f.mio&&(f.libres===0||n>=PLAN)?'disabled':''}><span><strong>${f.cuando}</strong><br><span class="gris">${f.act}. ${f.libres===0?'Sin lugares fijos':f.libres===1?'Queda 1 lugar fijo':`Quedan ${f.libres} lugares fijos`}</span></span><span class="tic">${f.mio?'✓':''}</span></button>`).join('')}
+  <button class="boton" data-guardar>Guardar turnos fijos</button><p class="gris" style="margin-top:12px">Cambiarlos no cuesta créditos. Vale para las clases a 48 horas o más.</p></section>`},
+historial(){
+  return `<section class="pared"><h1 style="font-size:32px;padding-bottom:22px">Historial</h1></section><section class="zona"><h3>Créditos de marzo</h3>
+  ${movs.map(m=>`<div class="item" style="grid-template-columns:1fr auto"><span><strong>${m[1]}</strong><br><span class="gris">${m[0]}</span></span><span class="hora">${m[2]}</span></div>`).join('')}
+  <h3>Clases</h3>${[['Mar 10','Yoga','Cancelada'],['Vie 6','Funcional','Presente'],['Mié 4','Funcional','Presente'],['Lun 2','Spinning','Ausente']].map(c=>`<div class="item" style="grid-template-columns:78px 1fr auto"><span class="gris">${c[0]}</span><strong>${c[1]}</strong><span>${c[2]}</span></div>`).join('')}</section>`}
+};
+const tarjeta=c=>`<button class="clase ${c.mia?'mia':''} ${falta(c)<=0?'pasada':''}" data-clase="${c.id}" style="--c:${COLOR[c.act]}" ${falta(c)<=0?'disabled':''}>
+  <span class="hora">${c.hora}</span><span><h3><i></i>${c.act}</h3><span class="gris" ${c.mia?'style="color:inherit"':''}>con ${c.profe}</span>${lugares(c)}<span class="estado">${estado(c)}</span></span></button>`;
+
+const ICONO={inicio:'M4 11 12 4l8 7v9h-5v-6H9v6H4z',agenda:'M4 6h16v14H4zM4 11h16M8 3v4M16 3v4',fijos:'M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zM12 7v5l3 3',historial:'M5 6h14M5 12h14M5 18h9'};
+function pintar(){
+  const y=$('#vista').scrollTop, tira=$('.dias')?.scrollLeft;
+  $('#vista').innerHTML=VISTAS[vista]();
+  $('#vista').scrollTop=y; if($('.dias')&&tira!=null)$('.dias').scrollLeft=tira;
+  $('#nav').innerHTML=Object.keys(VISTAS).map(v=>`<button data-ir="${v}" ${v===vista?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONO[v]}"/></svg>${v[0].toUpperCase()+v.slice(1)}</button>`).join('');
+}
+const animar=(el,k,o)=>el&&!quieto?el.animate(k,{duration:240,easing:'cubic-bezier(.2,.8,.2,1)',...o}).finished:Promise.resolve();
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+
+function abrir(html){$('#pan').classList.remove('si');volverA=document.activeElement?.dataset?.clase;$('#hoja').innerHTML=html;$('#app').classList.add('abierta');$('#vista').inert=$('#nav').inert=true;$('#hoja').focus()}
+function cerrar(){$('#app').classList.remove('abierta');$('#vista').inert=$('#nav').inert=false;if(volverA)$(`[data-clase="${volverA}"]`)?.focus()}
+let reloj;function decir(t){$('#pan').textContent=t;$('#pan').classList.add('si');clearTimeout(reloj);reloj=setTimeout(()=>$('#pan').classList.remove('si'),2800)}
+const cabeza=c=>`<h2 id="hoja-t">${c.act}, ${c.hora}</h2><p class="gris">${cuando(c)}, con ${c.profe}</p>`;
+const btn=(a,t,claro)=>`<button class="boton ${claro?'claro':''}" data-hacer="${a}">${t}</button>`;
+let actual;
+function detalle(c){
+  actual=c; const k=costo(c), alcanza=saldo>=k;
+  if(cambio!==null&&!c.mia){
+    const de=clases[cambio], kd=costo(de);
+    if(c.ocup>=c.cupo)return abrir(cabeza(c)+`<p style="margin-top:14px">Está llena. Elegí otra para cambiarte.</p>`+btn('cerrar','Ver otras clases'));
+    return abrir(cabeza(c)+`<p style="margin-top:14px">Dejás ${de.act} de ${cuando(de).toLowerCase()} a las ${de.hora}.</p>${barra(saldo)}<p class="costo">${kd?`Cuesta ${cr(kd)}. Después: ${cr(saldo-kd)}.`:'No cuesta créditos.'}</p>`+btn('cambiar','Cambiarme a esta')+btn('cerrar','Volver',1));
+  }
+  if(c.mia)return abrir(cabeza(c)+barra(saldo)+`<p class="costo">${k===0?'Cancelar o cambiar es gratis':alcanza?`Cancelar o cambiar cuesta ${cr(k)}`:'No te alcanzan los créditos'}</p><p class="${alcanza?'gris':'alerta'}">${k===0?'Faltan más de 48 horas.':alcanza?`Después te ${saldo-k===1?'quedaría 1':`quedarían ${saldo-k}`}, y podés reservar otra esta semana.`:'Si cancelás, perdés esta clase y no podés reservar otra en su lugar.'}</p>`+(alcanza?btn('elegir','Cambiar por otra clase'):'')+btn('cancelar',k&&alcanza?`Cancelar y usar ${cr(k)}`:alcanza?'Cancelar clase':'Cancelar y perder la clase',alcanza));
+  if(c.ocup>=c.cupo)return abrir(cabeza(c)+`<p style="margin-top:14px">${c.espera?`Sos el ${c.espera}.º en la lista. Si se libera un lugar, te avisamos por email.`:`Está llena y hay ${c.cola} personas esperando. Si se libera un lugar con 12 horas o más, entrás solo.`}</p>`+(c.espera?btn('salir','Salir de la espera',1):btn('esperar','Anotarme en la espera')));
+  if(usadas()>=PLAN)return abrir(cabeza(c)+`<p style="margin-top:14px"><strong>Ya usaste tus ${PLAN} clases de esta semana.</strong> Si querés venir a esta, cambiala por una que ya tengas.</p>`+btn('cerrar','Entendido'));
+  abrir(cabeza(c)+`<p style="margin-top:14px">${estado(c)}. Con esta usás ${usadas()+1} de tus ${PLAN} clases de la semana.</p>`+btn('reservar','Reservar'));
+}
+// La animación arranca cuando "responde el servidor", nunca antes.
+async function gastar(n){
+  const llenos=[...$('#hoja').querySelectorAll('.disco:not(.vacio)')].slice(-n).reverse();
+  if(!n)return;
+  await Promise.all(llenos.map((d,i)=>animar(d,[{transform:'none',opacity:1},{transform:'translateX(190px)',opacity:0}],{duration:300,delay:i*90,fill:'forwards',easing:'cubic-bezier(.5,0,.8,.4)'})));
+  saldo-=n;
+}
+async function ocupar(c){const el=$(`#lista [data-clase="${c.id}"]`);if(!el)return;animar(el,[{transform:'scale(.97)'},{transform:'none'}]);animar(el.querySelector('.yo-ahi'),[{transform:'translateY(-26px) scale(1.8)',opacity:0},{transform:'none',opacity:1}],{duration:300})}
+const HACER={
+  cerrar,
+  async reservar(c){c.mia=true;c.ocup++;cerrar();pintar();ocupar(c);decir('Listo, estás anotado')},
+  async cancelar(c){const k=costo(c),paga=saldo>=k;if(paga)await gastar(k);c.mia=false;c.ocup--;c.perdida=!paga;if(paga&&k)movs.unshift(['Hoy',`Cancelaste ${c.act}`,'−'+k]);cerrar();pintar();
+    animar($(`#lista [data-clase="${c.id}"]`),[{transform:'translateY(-6px)',opacity:.5},{transform:'none',opacity:1}]);decir(paga?(k?`Clase cancelada. ${quedan(saldo)}`:'Clase cancelada, sin costo'):'Clase cancelada')},
+  elegir(c){cambio=c.id;vista='agenda';dia=Math.min(c.dia+1,5);cerrar();pintar()},
+  async cambiar(c){const de=clases[cambio],k=costo(de);await gastar(k);de.mia=false;de.ocup--;c.mia=true;c.ocup++;cambio=null;if(k)movs.unshift(['Hoy',`Cambiaste ${de.act} por ${c.act}`,'−'+k]);cerrar();pintar();ocupar(c);decir(k?`Listo. ${quedan(saldo)}`:'Listo, te cambiamos de clase')},
+  async esperar(c){c.espera=++c.cola;cerrar();pintar();animar($(`#lista [data-clase="${c.id}"] .estado`),[{transform:'translateY(8px)',opacity:0},{transform:'none',opacity:1}]);decir(`Te anotamos. Sos el ${c.espera}.º`)},
+  async salir(c){c.espera=0;c.cola--;cerrar();pintar();decir('Saliste de la espera')}
+};
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(e.target.id==='velo')return cerrar();if(!b)return;const d=b.dataset;
+  if(d.ir){vista=d.ir;if(vista!=='agenda')cambio=null;pintar();$('#vista').scrollTop=0;centrar()}
+  else if(d.dia){const antes=dia;dia=+d.dia;pintar();$(`[data-dia="${dia}"]`).focus();if(antes!==dia)animar($('#lista'),[{transform:`translateX(${dia>antes?28:-28}px)`,opacity:0},{transform:'none',opacity:1}],{duration:200})}
+  else if(d.clase)detalle(clases[d.clase]);
+  else if('noCambiar' in d){cambio=null;pintar()}
+  else if(d.fijo){const f=fijos[d.fijo];f.mio=!f.mio;f.libres+=f.mio?-1:1;pintar();$(`[data-fijo="${f.id}"]`).focus()}
+  else if('guardar' in d)decir('Turnos fijos guardados');
+  else if(d.pared){document.documentElement.style.setProperty('--pared',d.pared);muestras(d.pared)}
+  else if(d.hacer){
+    if(['cerrar','elegir'].includes(d.hacer))return HACER[d.hacer](actual);
+    $('#hoja').querySelectorAll('button').forEach(x=>x.disabled=true);b.textContent='Un segundo…';await espera(350);HACER[d.hacer](actual)}
+});
+addEventListener('keydown',e=>e.key==='Escape'&&cerrar());
+const centrar=()=>{const t=$('.dias');if(t){const x=t.querySelector('[aria-pressed=true]');t.scrollLeft=x.offsetLeft-t.clientWidth/2+27}};
+const muestras=v=>$('#muestras').innerHTML=PAREDES.map(([n,c])=>`<button data-pared="${c}" aria-pressed="${c===v}"><i style="background:${c}"></i>${n}</button>`).join('');
+muestras(PAREDES[0][1]);pintar();
+}
+</script>
+</body>
+</html>

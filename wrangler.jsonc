@@ -1,0 +1,7 @@
+// Sitio estático en Cloudflare. Pasos en docs/OPERACION.md.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "ato",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist", "not_found_handling": "single-page-application" }
+}
