@@ -101,6 +101,7 @@
       var(--color-pared);
   }
   .cartel-chapa { display: grid; gap: 1.75rem; margin-inline: calc(var(--margen) * -1); padding: 2.25rem var(--margen) max(2.25rem, env(safe-area-inset-bottom)); background: var(--color-goma); color: var(--color-tiza); }
+  .cartel-chapa h2 { font-size: clamp(2.125rem, 4.6vw, 4.25rem); }
   .cartel-chapa .boton:not(.claro) { border-color: var(--color-pared); background: var(--color-pared); color: var(--color-goma); }
   .cartel-chapa .boton.claro { border-color: var(--color-tiza); }
   .cartel-chapa :focus-visible { outline-color: var(--color-tiza); }
