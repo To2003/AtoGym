@@ -9,6 +9,7 @@ import { MiPerfil } from './alumno/MiPerfil'
 import { Guarda } from './sesion/Guardas'
 import { Entrar, NuevaClave, Recuperar, Registro } from './sesion/pantallas'
 import { ProveedorSesion } from './sesion/Sesion'
+import { Subida } from './sesion/Subida'
 
 // El panel se baja aparte: los alumnos no lo necesitan.
 const Panel = lazy(() => import('./admin/Panel'))
@@ -38,6 +39,7 @@ export function App() {
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        <Subida />
       </ProveedorSesion>
     </BrowserRouter>
   )

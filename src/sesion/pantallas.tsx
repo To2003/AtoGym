@@ -1,10 +1,12 @@
 import { useState, type ReactNode, type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { Boton, Campo, Pantalla } from '../componentes/basicos'
+import { Boton, Campo } from '../componentes/basicos'
+import { Disco, type EstadoDisco } from '../componentes/garage'
 import { NOMBRE_APP } from '../lib/marca'
 import { enlaceVencido, supabase } from '../lib/supabase'
-import { mensajeDeAuth } from './errores'
+import { campoDelError, mensajeDeAuth } from './errores'
 import { SinDatos } from './Guardas'
+import { Portal } from './Portal'
 import { useSesion } from './Sesion'
 
 type ErrorAuth = { code?: string | undefined; name?: string }
@@ -24,20 +26,37 @@ function useEnvio(enviar: (datos: Record<string, string>) => Promise<ErrorAuth |
     setError(await enviar(datos))
     setEnviando(false)
   }
-  return { enviando, error, onSubmit }
+  const conCampo = campoDelError(error)
+  /** El error de ese campo, para ponerlo al lado. */
+  const errorDe = (campo: string) => (error && conCampo === campo ? mensajeDeAuth(error) : undefined)
+  /** Al corregir algo, el error del campo se va. */
+  const onInput = () => { if (conCampo) setError(null) }
+  return { enviando, error, onSubmit, onInput, errorDe, general: error && !conCampo ? mensajeDeAuth(error) : null }
 }
 
-function Formulario({ envio, boton, children }: { envio: ReturnType<typeof useEnvio>; boton: string; children: ReactNode }) {
+type FormularioProps = {
+  envio: ReturnType<typeof useEnvio>
+  boton: string
+  children: ReactNode
+  esperando?: boolean
+  alEscribir?: (form: HTMLFormElement) => void
+}
+
+function Formulario({ envio, boton, children, esperando = envio.enviando, alEscribir }: FormularioProps) {
   return (
-    <form onSubmit={envio.onSubmit} className="flex flex-col gap-4">
+    <form
+      onSubmit={envio.onSubmit}
+      onInput={(e) => { envio.onInput(); alEscribir?.(e.currentTarget) }}
+      className="flex flex-col gap-4"
+    >
       {children}
-      {envio.error && <p role="alert" className="alerta">{mensajeDeAuth(envio.error)}</p>}
-      <Boton type="submit" disabled={envio.enviando}>{envio.enviando ? 'Un segundo…' : boton}</Boton>
+      {envio.general && <p role="alert" className="alerta">{envio.general}</p>}
+      <Boton type="submit" disabled={esperando}>{esperando ? <span className="esperando"><Disco />Un segundo…</span> : boton}</Boton>
     </form>
   )
 }
 
-const CampoEmail = (props: { defaultValue?: string }) => (
+const CampoEmail = (props: { error?: string | undefined }) => (
   <Campo etiqueta="Email" name="email" type="email" autoComplete="email" required {...props} />
 )
 
@@ -51,21 +70,23 @@ export function Entrar() {
   const sinConfirmar = envio.error?.code === 'email_not_confirmed'
 
   return (
-    <Pantalla titulo={`Entrá a ${NOMBRE_APP}`}>
+    <Portal titulo={`Entrá a ${NOMBRE_APP}`}>
       {estado.tipo === 'afuera' && estado.baja && (
         <p role="alert" className="alerta">Tu cuenta está dada de baja. Hablá con el gimnasio para reactivarla.</p>
       )}
-      <Formulario envio={envio} boton="Entrar">
-        <CampoEmail />
-        <Campo etiqueta="Clave" name="clave" type="password" autoComplete="current-password" required />
+      <Formulario envio={envio} boton="Entrar" esperando={envio.enviando || estado.tipo === 'cargando'}>
+        <CampoEmail error={envio.errorDe('email')} />
+        <Campo etiqueta="Clave" name="clave" type="password" autoComplete="current-password" required error={envio.errorDe('clave')} />
       </Formulario>
       {enlaceVencido && !sinConfirmar && (
         <p role="alert">Ese enlace venció o ya se usó. Si ya confirmaste tu email, entrá. Si no, pedí otro acá abajo.</p>
       )}
       {(sinConfirmar || enlaceVencido) && <Reenviar email={email} />}
-      <Link to="/recuperar" className={enlace}>Me olvidé la clave</Link>
-      <Link to="/registro" className={enlace}>Soy nuevo, quiero registrarme</Link>
-    </Pantalla>
+      <div className="flex flex-wrap justify-between gap-x-6">
+        <Link to="/registro" className={enlace}>Soy nuevo, quiero registrarme</Link>
+        <Link to="/recuperar" className={enlace}>Me olvidé la clave</Link>
+      </div>
+    </Portal>
   )
 }
 
@@ -86,7 +107,19 @@ function Reenviar({ email }: { email: string }) {
   )
 }
 
+/** De adentro hacia afuera en la barra. El teléfono es opcional: su disco aparece solo si lo completa. */
+const LUGARES = ['nombre', 'apellido', 'email', 'clave', 'telefono']
+
+function discosDe(form: HTMLFormElement): EstadoDisco[] {
+  return LUGARES.map((nombre) => {
+    const campo = form.elements.namedItem(nombre) as HTMLInputElement
+    if (campo.value.trim() && campo.validity.valid) return 'fuiste'
+    return campo.required ? 'libre' : 'oculto'
+  })
+}
+
 export function Registro() {
+  const [discos, setDiscos] = useState<EstadoDisco[]>(['libre', 'libre', 'libre', 'libre', 'oculto'])
   const [enviadoA, setEnviadoA] = useState<string | null>(null)
   const envio = useEnvio(async (d) => {
     const { data, error } = await supabase.auth.signUp({
@@ -106,26 +139,26 @@ export function Registro() {
 
   if (enviadoA) {
     return (
-      <Pantalla titulo="Revisá tu email">
+      <Portal titulo="Revisá tu email">
         <p role="status">Te mandamos un enlace a <strong>{enviadoA}</strong>. Tocalo para confirmar tu cuenta.</p>
         <p>Si no aparece, fijate en la carpeta de spam.</p>
         <Link to="/entrar" className={enlace}>Volver a entrar</Link>
-      </Pantalla>
+      </Portal>
     )
   }
   return (
-    <Pantalla titulo="Creá tu cuenta">
-      <Formulario envio={envio} boton="Registrarme">
+    <Portal titulo="Creá tu cuenta" discos={discos} seguir>
+      <Formulario envio={envio} boton="Registrarme" alEscribir={(form) => setDiscos(discosDe(form))}>
         <Campo etiqueta="Nombre" name="nombre" autoComplete="given-name" maxLength={80} pattern=".*\S.*" required />
         <Campo etiqueta="Apellido" name="apellido" autoComplete="family-name" maxLength={80} pattern=".*\S.*" required />
         <Campo etiqueta="Teléfono (opcional)" name="telefono" type="tel" autoComplete="tel" maxLength={30}
           ayuda="Para que el gimnasio te pueda escribir por WhatsApp." />
-        <CampoEmail />
-        <Campo etiqueta="Clave" name="clave" type="password" autoComplete="new-password" minLength={8} maxLength={72} required
+        <CampoEmail error={envio.errorDe('email')} />
+        <Campo etiqueta="Clave" name="clave" type="password" autoComplete="new-password" error={envio.errorDe('clave')} minLength={8} maxLength={72} required
           ayuda="8 caracteres como mínimo." />
       </Formulario>
       <Link to="/entrar" className={enlace}>Ya tengo cuenta</Link>
-    </Pantalla>
+    </Portal>
   )
 }
 
@@ -137,14 +170,14 @@ export function Recuperar() {
     return error
   })
   return (
-    <Pantalla titulo="Recuperá tu clave">
+    <Portal titulo="Recuperá tu clave" suelto={!enviado}>
       {enviado ? (
         <p role="status">Si hay una cuenta con ese email, te mandamos un enlace para elegir una clave nueva. Fijate también en spam.</p>
       ) : (
-        <Formulario envio={envio} boton="Mandame el enlace"><CampoEmail /></Formulario>
+        <Formulario envio={envio} boton="Mandame el enlace"><CampoEmail error={envio.errorDe('email')} /></Formulario>
       )}
       <Link to="/entrar" className={enlace}>Volver a entrar</Link>
-    </Pantalla>
+    </Portal>
   )
 }
 
@@ -157,22 +190,22 @@ export function NuevaClave() {
     if (!error) void navegar('/', { replace: true })
     return error
   })
-  if (estado.tipo === 'cargando') return <Pantalla titulo="Un segundo…"><p role="status">Revisando el enlace.</p></Pantalla>
+  if (estado.tipo === 'cargando') return <Portal titulo="Un segundo…"><p role="status">Revisando el enlace.</p></Portal>
   if (estado.tipo === 'error') return <SinDatos reintentar={reintentar} />
   if (estado.tipo !== 'adentro') {
     return (
-      <Pantalla titulo="Ese enlace ya no sirve">
+      <Portal titulo="Ese enlace ya no sirve" suelto>
         <p role="alert">Venció o ya se usó. Pedí uno nuevo y usalo dentro de la hora.</p>
         <Link to="/recuperar" className={enlace}>Pedir otro enlace</Link>
-      </Pantalla>
+      </Portal>
     )
   }
   return (
-    <Pantalla titulo="Elegí tu clave nueva">
+    <Portal titulo="Elegí tu clave nueva">
       <Formulario envio={envio} boton="Guardar clave">
-        <Campo etiqueta="Clave nueva" name="clave" type="password" autoComplete="new-password" minLength={8} maxLength={72} required
+        <Campo etiqueta="Clave nueva" name="clave" type="password" autoComplete="new-password" error={envio.errorDe('clave')} minLength={8} maxLength={72} required
           ayuda="8 caracteres como mínimo." />
       </Formulario>
-    </Pantalla>
+    </Portal>
   )
 }

@@ -1,5 +1,7 @@
+import { useEffect, useRef } from 'react'
 import { Navigate, Outlet } from 'react-router'
 import { Boton, Pantalla } from '../componentes/basicos'
+import { Portal } from './Portal'
 import { useSesion } from './Sesion'
 
 type Quien = 'invitado' | 'cuenta' | 'admin'
@@ -8,7 +10,14 @@ type Quien = 'invitado' | 'cuenta' | 'admin'
 export function Guarda({ quien }: { quien: Quien }) {
   const { estado, reintentar } = useSesion()
 
+  // Mientras entra, el formulario queda donde estaba: no parpadea ni se pierde.
+  const mostro = useRef(false)
+  useEffect(() => { if (estado.tipo === 'afuera') mostro.current = true }, [estado.tipo])
+
   if (estado.tipo === 'cargando') {
+    if (quien === 'invitado') {
+      return mostro.current ? <Outlet /> : <Portal titulo="Un segundo…"><p role="status">Estamos cargando tus datos.</p></Portal>
+    }
     return <Pantalla titulo="Un segundo…"><p role="status">Estamos cargando tus datos.</p></Pantalla>
   }
   if (estado.tipo === 'error') return <SinDatos reintentar={reintentar} />
