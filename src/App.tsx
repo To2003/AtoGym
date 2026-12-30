@@ -1,11 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
-import { Agenda } from './alumno/Agenda'
-import { Fijos } from './alumno/Fijos'
-import { Historial } from './alumno/Historial'
-import { Inicio } from './alumno/Inicio'
-import { Marco } from './alumno/Marco'
-import { MiPerfil } from './alumno/MiPerfil'
+import { Pantalla } from './componentes/basicos'
+import { haySesionGuardada } from './lib/supabase'
 import { Guarda } from './sesion/Guardas'
 import { Entrar, NuevaClave, Recuperar, Registro } from './sesion/pantallas'
 import { ProveedorSesion } from './sesion/Sesion'
@@ -13,6 +9,18 @@ import { Subida } from './sesion/Subida'
 
 // El panel se baja aparte: los alumnos no lo necesitan.
 const Panel = lazy(() => import('./admin/Panel'))
+
+const alumno = () => import('./alumno/rutas')
+const delAlumno = (cual: keyof Awaited<ReturnType<typeof alumno>>) => lazy(async () => ({ default: (await alumno())[cual] }))
+const Agenda = delAlumno('Agenda')
+const Fijos = delAlumno('Fijos')
+const Historial = delAlumno('Historial')
+const Inicio = delAlumno('Inicio')
+const Marco = delAlumno('Marco')
+const MiPerfil = delAlumno('MiPerfil')
+
+// Quien ya entró, o está por entrar, no espera después.
+if (haySesionGuardada() || window.location.pathname !== '/') void alumno()
 
 export function App() {
   return (
@@ -26,7 +34,7 @@ export function App() {
           </Route>
           <Route path="/nueva-clave" element={<NuevaClave />} />
           <Route element={<Guarda quien="cuenta" />}>
-            <Route element={<Marco />}>
+            <Route element={<Suspense fallback={<Pantalla titulo="Un segundo…"><p role="status">Estamos cargando tus datos.</p></Pantalla>}><Marco /></Suspense>}>
               <Route index element={<Inicio />} />
               <Route path="/agenda" element={<Agenda />} />
               <Route path="/fijos" element={<Fijos />} />

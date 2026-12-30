@@ -1,0 +1,135 @@
+@layer components {
+  .landing { flex: 1; --margen: clamp(1.375rem, 5vw, 4.5rem); --aire: clamp(4.5rem, 11vw, 8.5rem); font-size: 1.0625rem; }
+  .landing :is(h1, h2, h3) { font-stretch: 125%; font-weight: 900; letter-spacing: -0.03em; line-height: 1; }
+  .landing ul,
+  .landing ol { list-style: none; }
+  .gigante { font-size: clamp(2.125rem, 7vw, 5.5rem); }
+  .landing .boton { display: inline-flex; align-items: center; justify-content: center; }
+  .landing .boton.claro { background: var(--color-tiza); }
+  .acciones-landing { display: grid; gap: 0.625rem; }
+
+  .hero { position: relative; height: min(844px, 100svh); min-height: 700px; }
+  .hero .garage { --suelo: 342px; --abre: 57; --letra: 35cqw; --alto-letra: 1.32; --base: 54px; height: 100%; }
+  .hero .barra-discos { left: 50%; bottom: calc(var(--suelo) - 18px); width: min(84%, 460px); transform: translateX(-50%); }
+  .hero-texto { position: absolute; z-index: 1; inset: auto 1.375rem 1.25rem; display: grid; gap: 0.625rem; line-height: 1.35; }
+  .hero-texto h1 { font-size: 1.625rem; }
+  .hero-direccion { font-weight: 700; }
+  @media (max-width: 899px) and (max-height: 740px) {
+    .hero { min-height: 640px; }
+    .hero .garage { --abre: 72; --base: 40px; --letra: 32cqw; --alto-letra: 1; }
+    .hero .barra-discos { width: min(80%, 460px); }
+  }
+
+  .muestra { padding: 0.75rem var(--margen); background: var(--color-goma); color: var(--color-tiza); }
+
+  .actividades { padding: var(--aire) var(--margen); }
+  .actividades > ul { display: grid; gap: 1.25rem; margin-top: 2.25rem; }
+  .actividad {
+    position: sticky;
+    top: 1rem;
+    display: grid;
+    align-content: space-between;
+    gap: 1.5rem;
+    min-height: min(33rem, 82svh);
+    padding: clamp(1.375rem, 4vw, 3.5rem);
+    border-radius: var(--radius-pieza);
+    background: var(--color-goma);
+    color: var(--color-tiza);
+    --dibujo: var(--color-pared);
+    --marca: var(--color-goma);
+  }
+  .actividad:nth-child(2) { top: 1.75rem; }
+  .actividad:nth-child(3) { top: 2.5rem; }
+  .actividad:nth-child(3n + 2) { background: var(--color-pared); color: var(--color-goma); --dibujo: var(--color-goma); --marca: var(--color-pared); }
+  .actividad:nth-child(3n) { background: var(--color-cemento); color: var(--color-goma); --dibujo: var(--color-goma); --marca: var(--color-cemento); }
+  .actividad-texto { display: grid; gap: 0.75rem; }
+  .actividad h3 { font-size: clamp(2rem, 6.4vw, 5rem); }
+  .actividad-dias { margin-top: 0.75rem; font-weight: 700; }
+  .horas { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-size: 1.625rem; font-stretch: 125%; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .equipo { width: min(62%, 17rem); justify-self: end; fill: var(--dibujo); }
+  .equipo .aro { fill: none; stroke: var(--dibujo); stroke-width: 26; }
+  .equipo .mango { fill: var(--color-acero); }
+  .equipo .sello { fill: var(--marca); }
+  .equipo .sello-letra { font-size: 46px; font-weight: 900; font-stretch: 125%; text-anchor: middle; }
+  .equipo .vuelta { fill: none; stroke: var(--marca); stroke-width: 9; stroke-linecap: round; }
+
+  .pasos { padding: 0 var(--margen) var(--aire); }
+  .pasos ol { display: grid; gap: 2.5rem; margin-top: 2.25rem; }
+  .pasos .garage { --suelo: 20%; --base: 38px; --letra: 20cqw; height: 15rem; margin-bottom: 1.125rem; }
+  .pasos .barra-discos { left: 50%; bottom: calc(var(--suelo) - 14px); width: min(66%, 17rem); transform: translateX(-50%); }
+  [data-paso='1'] .garage { --abre: 56; }
+  [data-paso='2'] .garage { --abre: 70; }
+  [data-paso='3'] .garage { --abre: 88; }
+  .pasos h3 { margin-bottom: 0.5rem; font-size: 1.5rem; }
+
+  .planes { display: grid; gap: 2.5rem; padding: var(--aire) var(--margen); background: var(--color-pared); }
+  .planes-texto { display: grid; gap: 1.25rem; }
+  .planes-texto > p { max-width: 34rem; font-size: 1.1875rem; }
+  .opciones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.625rem; max-width: 30rem; }
+  .opciones button { display: grid; justify-items: center; padding: 0.75rem 0.5rem; border: 3px solid var(--color-goma); border-radius: var(--radius-pieza); font-weight: 700; transition: transform 140ms var(--ease-salida); }
+  .opciones button:active { transform: scale(0.97); }
+  .opciones b { font-size: 2.25rem; font-stretch: 125%; font-weight: 900; line-height: 1.1; }
+  .opciones [aria-pressed='true'] { background: var(--color-goma); color: var(--color-tiza); }
+  .planes > .barra-discos { max-width: 62rem; margin-inline: auto; }
+  .planes .barra-discos .traba { fill: var(--color-tiza); }
+  .planes .barra-discos .hueco-disco { stroke: var(--color-goma); }
+  .planes .barra-discos .caño { fill: #4b443d; }
+  .planes-pedido { display: grid; gap: 1rem; }
+  .planes-pedido p { font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+
+  .lugar { background: var(--color-goma); color: var(--color-tiza); }
+  .lugar .garage { --abre: 88; --suelo: 26%; --letra: 14cqw; --base: 40px; height: clamp(24rem, 62vw, 40rem); }
+  .lugar .colgados { inset: 19% 8% auto; display: flex; justify-content: space-between; gap: 4%; }
+  .lugar .colgados svg { width: 17%; max-width: 8.5rem; }
+  .lugar .barra-discos { left: 50%; bottom: calc(var(--suelo) - 18px); width: min(76%, 23rem); transform: translateX(-50%); }
+  .lugar-datos { display: grid; gap: 3rem; padding: 3.5rem var(--margen) var(--aire); }
+  .lugar-datos h2 { margin-bottom: 1rem; }
+  .lugar-datos h2 + p { font-size: 1.25rem; }
+  .lugar-datos .boton { margin-top: 1.5rem; }
+  .lugar-datos h3 { margin-bottom: 1rem; font-size: 1.5rem; }
+  .lugar :focus-visible { outline-color: var(--color-tiza); }
+  .profes { display: grid; gap: 1.25rem; }
+  .profes b { display: block; font-size: 2.5rem; font-stretch: 125%; font-weight: 900; line-height: 1.05; color: var(--color-pared); }
+
+  .cierre {
+    display: grid;
+    align-items: end;
+    min-height: min(44rem, 92svh);
+    padding: 5rem var(--margen) 0;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='44'%3E%3Crect y='34' width='40' height='7' fill='%23b43c08' fill-opacity='.34'/%3E%3Crect y='41' width='40' height='3' fill='%2317130f'/%3E%3Crect width='40' height='2' fill='%23fff' fill-opacity='.22'/%3E%3C/svg%3E") bottom left,
+      var(--color-pared);
+  }
+  .cartel-chapa { display: grid; gap: 1.75rem; margin-inline: calc(var(--margen) * -1); padding: 2.25rem var(--margen) max(2.25rem, env(safe-area-inset-bottom)); background: var(--color-goma); color: var(--color-tiza); }
+  .cartel-chapa .boton:not(.claro) { border-color: var(--color-pared); background: var(--color-pared); color: var(--color-goma); }
+  .cartel-chapa .boton.claro { border-color: var(--color-tiza); }
+  .cartel-chapa :focus-visible { outline-color: var(--color-tiza); }
+
+  @media (min-width: 700px) {
+    .acciones-landing { grid-template-columns: repeat(2, max-content); }
+    .landing .acciones-landing .boton { padding-inline: 1.75rem; }
+    .planes-pedido { grid-template-columns: 1fr max-content; align-items: center; }
+  }
+  @media (min-width: 900px) {
+    .hero .garage { --suelo: 30%; --abre: 53; --letra: min(34cqw, 46cqh); --alto-letra: 1; --base: 48px; }
+    .hero .suelo::before { top: 10px; }
+    .hero .barra-discos { left: var(--margen); width: min(36%, 430px); transform: none; }
+    .hero-texto { inset: auto var(--margen) 1.75rem; grid-template-columns: 1fr max-content; column-gap: 3rem; gap: 0.375rem 3rem; font-size: 1.125rem; }
+    .hero-texto h1 { grid-column: 1 / -1; margin-bottom: 0.5rem; font-size: clamp(2.25rem, 4vw, 3.5rem); }
+    .hero-texto .acciones-landing { grid-area: 2 / 2 / span 2; align-self: end; }
+    .actividad { grid-template-columns: 1.5fr 1fr; align-items: stretch; min-height: min(32rem, 78svh); }
+    .actividad-texto { grid-template-rows: auto 1fr auto; }
+    .horas { font-size: 2.25rem; }
+    .equipo { align-self: center; width: 100%; max-width: 24rem; }
+    .pasos ol { grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    .planes-texto { grid-template-columns: 1.3fr 1fr; align-items: end; column-gap: 4rem; }
+    .planes-texto h2 { grid-row: span 2; align-self: start; }
+    .lugar-datos { grid-template-columns: 1.4fr 1fr; gap: 4rem; }
+    .cartel-chapa { grid-template-columns: 1fr max-content; align-items: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .actividad { position: static; }
+    .opciones button { transition: none; }
+    .opciones button:active { transform: none; }
+  }
+}
