@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Boton } from '../componentes/basicos'
+import { Vano } from '../componentes/garage'
 import { cuando, DIAS, diaDe, horaDe, hoy, mayuscula } from '../lib/fechas'
 import { codigoDe, mensajeDe, pedir, type Codigo } from '../lib/pedidos'
 import { supabase } from '../lib/supabase'
@@ -7,7 +8,7 @@ import type { Database } from '../lib/tipos-db'
 import { useCarga } from '../lib/useCarga'
 import { useDatos } from './Datos'
 import { useHoja } from './Hoja'
-import { Cargando, NoCargo, Pared } from './piezas'
+import { Cargando, NoCargo, Pared, Vacio } from './piezas'
 
 type Funciones = Database['public']['Functions']
 type Horario = Funciones['horarios_para_fijar']['Returns'][number]
@@ -36,7 +37,7 @@ export function Fijos() {
       <div className="centro piso">
         {falla ? <NoCargo codigo={falla.codigo} reintentar={todo} />
           : carga.tipo !== 'listo' || !resumen ? <Cargando filas={5} />
-            : carga.datos.length === 0 ? <p>El gimnasio todavía no cargó horarios. Volvé a mirar en unos días.</p>
+            : carga.datos.length === 0 ? <Vacio>El gimnasio todavía no cargó horarios. Volvé a mirar en unos días.</Vacio>
               : <Eleccion horarios={carga.datos} plan={resumen.plan} habilitado={['al_dia', 'en_gracia'].includes(resumen.estado_cuota)}
                   alGuardar={async () => { await Promise.all([recargar(), recargarGeneral(null)]) }} />}
       </div>
@@ -81,6 +82,7 @@ function Eleccion({ horarios, plan, habilitado, alGuardar }: EleccionProps) {
   return (
     <>
       {!habilitado && <p className="cartel">Vas a poder elegir turnos fijos cuando el gimnasio registre tu pago.</p>}
+      {habilitado && plan && <Vano bajo discos={Array.from({ length: Math.max(plan, elegidos.length) }, (_, i) => (i < elegidos.length ? 'reservada' : 'libre'))} />}
       {habilitado && <p>Elegiste <strong>{elegidos.length} de {plan}</strong>.{completo && ' Para sumar otro, sacá uno.'}</p>}
       <ul className="lista">
         {horarios.map((h) => {

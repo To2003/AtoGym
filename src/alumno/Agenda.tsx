@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router'
 import { diaDe, diaSemana, fechaLarga, horaDe, mayuscula } from '../lib/fechas'
 import { useDatos } from './Datos'
 import { useHoja } from './Hoja'
-import { Cargando, NoCargo, Pared, rapido, Tarjeta, TiraDias, useMovimiento } from './piezas'
+import { Cargando, NoCargo, Pared, rapido, Tarjeta, TiraDias, useMovimiento, Vacio } from './piezas'
 
 export function Agenda() {
   const { carga, cambiando, reintentar } = useDatos()
@@ -85,7 +85,7 @@ export function Agenda() {
               {visibles.map((c) => <Tarjeta key={c.clase} clase={c} alTocar={() => abrir(c)} />)}
             </ul>
           ) : (
-            <p>{delDia.length > 0 ? 'No hay clases de esa actividad este día. Probá con otro o mirá todas.' : 'No hay clases este día. Elegí otro arriba.'}</p>
+            <Vacio>{delDia.length > 0 ? 'No hay clases de esa actividad este día. Probá con otro o mirá todas.' : 'No hay clases este día. Elegí otro arriba.'}</Vacio>
           )}
         </m.section>
       </div>

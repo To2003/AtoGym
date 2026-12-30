@@ -24,6 +24,9 @@ test('reserva en 3 toques desde el inicio', async ({ page }) => {
   await page.getByRole('button', { name: 'Reservar', exact: true }).click()
   await expect(page.getByRole('status')).toContainText('Listo, tenés tu lugar')
   await expect(page.getByRole('dialog')).toBeHidden()
+  // El disco entró en la barra de esa semana.
+  await expect(page.locator('dialog .par[data-estado="reservada"]')).toHaveCount(1)
+  await expect(page.locator('dialog .par[data-estado="libre"]')).toHaveCount(2)
   await expect(tarjeta(page, c)).toContainText('Tenés tu lugar')
   await expect(tarjeta(page, c)).toHaveAttribute('data-mia')
   await expect(tarjeta(page, c).locator('.marca')).toHaveCSS('opacity', '1')
@@ -34,7 +37,7 @@ test('reserva en 3 toques desde el inicio', async ({ page }) => {
   await expect(page.getByRole('heading', { name: horaDe(c.inicio) })).toBeVisible()
 })
 
-test('cancelar muestra el costo antes, saca los discos y queda en el historial', async ({ page }) => {
+test('cancelar muestra el costo antes, borra las rayas y queda en el historial', async ({ page }) => {
   const c = await clase('10 hours')
   const reserva = await reservada(c, await alumno(page))
   await page.reload()
@@ -45,7 +48,8 @@ test('cancelar muestra el costo antes, saca los discos y queda en el historial',
   expect(await estado(reserva)).toEqual({ estado: 'reservada', ocupa_semana: true })
   await page.getByRole('button', { name: 'Cancelar y usar 2 créditos' }).click()
   await expect(page.getByRole('status')).toContainText('Clase cancelada. Te quedan 2 créditos.')
-  await expect(page.getByRole('img', { name: '2 de 4 créditos' }).locator('.disco')).toHaveCount(2)
+  await expect(page.getByRole('img', { name: '2 de 4 créditos' }).locator('[data-queda]')).toHaveCount(2)
+  await expect(page.locator('dialog .par[data-estado="libre"]')).toHaveCount(3)
   expect(await estado(reserva)).toEqual({ estado: 'cancelada', ocupa_semana: false })
   await page.getByRole('link', { name: 'Historial' }).click()
   await expect(page.getByRole('listitem').filter({ hasText: 'Cancelación de clase' })).toContainText('−2')
@@ -69,6 +73,20 @@ test('cambiar una clase por otra', async ({ page }) => {
   await expect(tarjeta(page, b)).toContainText('Tenés tu lugar')
   await expect(page.getByText('¿Por cuál cambiás')).toBeHidden()
   expect((await estado(reserva)).estado).toBe('cancelada')
+})
+
+test('la barra de la semana muestra a qué fuiste, qué perdiste y qué te queda', async ({ page }) => {
+  const [a, b] = [await clase('-2 minutes'), await clase('-1 minutes')]
+  const id = await alumno(page)
+  await expect(page.locator('.semana .par[data-estado="libre"]')).toHaveCount(3)
+  await expect(page.locator('.semana')).toContainText('Todavía no reservaste')
+  await db.query(`update public.reservas set asistencia = 'presente' where id = $1`, [await reservada(a, id)])
+  await db.query(`update public.reservas set asistencia = 'ausente' where id = $1`, [await reservada(b, id)])
+  await page.reload()
+  await expect(page.locator('.semana')).toContainText('Fuiste a 1. Perdiste 1.')
+  for (const estado of ['fuiste', 'perdida', 'libre']) {
+    await expect(page.locator(`.semana .par[data-estado="${estado}"]`)).toHaveCount(1)
+  }
 })
 
 test('sin créditos, avisa que pierde la clase antes de cancelar', async ({ page }) => {
@@ -198,7 +216,7 @@ async function movimientos(page: Page) {
       for (const a of document.getAnimations()) {
         const efecto = a.effect as KeyframeEffect
         const valores = efecto.getKeyframes().map((k) => String(k.transform ?? 'none'))
-        if (valores.some((v) => v !== 'none')) vistos.add((efecto.target as Element).className)
+        if (valores.some((v) => v !== 'none')) vistos.add((efecto.target as Element).getAttribute('class') ?? '')
       }
       requestAnimationFrame(mirar)
     }
@@ -218,7 +236,7 @@ async function movimientos(page: Page) {
 }
 
 test('al confirmar, se mueven la tarjeta y los discos', async ({ page }) => {
-  expect(await movimientos(page)).toEqual(expect.arrayContaining(['marca', 'disco', 'hoja']))
+  expect(await movimientos(page)).toEqual(expect.arrayContaining(['marca', 'contorno', 'hoja']))
 })
 
 test.describe('con movimiento reducido', () => {

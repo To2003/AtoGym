@@ -2,6 +2,7 @@ import { AnimatePresence, useReducedMotion } from 'motion/react'
 import * as m from 'motion/react-m'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Boton } from '../componentes/basicos'
+import { Disco } from '../componentes/garage'
 import { cuando, diaCorto, diaDe, diaSemana, fechaLarga, horaDe, numeroDe, sumarDias } from '../lib/fechas'
 import { mensajeDe, type Codigo } from '../lib/pedidos'
 import type { Clase } from './Datos'
@@ -28,24 +29,21 @@ export const creditos = (n: number) => (n === 1 ? '1 crédito' : `${n} créditos
 export const quedan = (n: number) =>
   n === 0 ? 'No te quedan créditos' : n === 1 ? 'Te queda 1 crédito' : `Te quedan ${n} créditos`
 
-/** La barra con un disco por crédito. Al bajar el saldo, los discos salen. */
-export function Barra({ saldo, total }: { saldo: number; total: number }) {
-  const mover = useMovimiento()
+/** Los créditos, marcados con tiza en la pizarra. Al usar uno, la raya se borra. */
+export function Pizarra({ saldo, total, children }: { saldo: number; total: number; children?: ReactNode }) {
   return (
-    <div className="barra" role="img" aria-label={`${saldo} de ${creditos(total)}`}>
-      {Array.from({ length: Math.max(saldo, total) }, (_, i) => (
-        <span key={i} className="hueco">
-          <AnimatePresence initial={false}>
-            {i < saldo && (
-              <m.span className="disco" {...mover('translateX(120px)')}
-                exit={{ ...mover('translateX(120px)').initial, transition: rapido(0.28, Math.max(0, i - saldo) * 0.05) }}
-                transition={rapido(0.28)} />
-            )}
-          </AnimatePresence>
-        </span>
-      ))}
+    <div className="pizarra">
+      <span className="rayas" role="img" aria-label={`${saldo} de ${creditos(total)}`}>
+        {Array.from({ length: Math.max(saldo, total) }, (_, i) => <i key={i} data-queda={i < saldo || undefined} />)}
+      </span>
+      {children}
     </div>
   )
+}
+
+/** Cuando no hay nada para mostrar: un disco suelto en el piso y qué hacer. */
+export function Vacio({ children }: { children: ReactNode }) {
+  return <div className="vacio"><Disco /><p>{children}</p></div>
 }
 
 export function TiraDias({ desde, hasta, elegido, conClase, alElegir }: {
@@ -61,10 +59,9 @@ export function TiraDias({ desde, hasta, elegido, conClase, alElegir }: {
   return (
     <div className="tira" ref={tira} role="group" aria-label="Elegí el día">
       {dias.map((dia) => (
-        <button key={dia} type="button" onClick={() => alElegir(dia)} aria-pressed={elegido && dia === elegido ? true : undefined}
-          aria-label={`${dia === desde ? 'Hoy, ' : ''}${diaSemana(dia)} ${fechaLarga(dia)}${conClase.has(dia) ? ', tenés clase' : ''}`}>
-          {dia === desde ? 'Hoy' : diaCorto(dia)}<b>{numeroDe(dia)}</b>
-          {conClase.has(dia) && <i />}
+        <button key={dia} type="button" onClick={() => alElegir(dia)} aria-pressed={elegido && dia === elegido ? true : undefined}>
+          <span className="sr-only">{`${dia === desde ? 'Hoy, ' : ''}${diaSemana(dia)} ${fechaLarga(dia)}${conClase.has(dia) ? ', tenés clase' : ''}`}</span>
+          <span aria-hidden="true">{dia === desde ? 'Hoy' : diaCorto(dia)}<b>{numeroDe(dia)}</b>{conClase.has(dia) && <i />}</span>
         </button>
       ))}
     </div>
@@ -105,12 +102,25 @@ function Lugares({ clase: c }: { clase: Clase }) {
   )
 }
 
+/** Lo mismo que dice el texto, en grande: para elegir sin leer. */
+function Sello({ clase: c }: { clase: Clase }) {
+  if (empezo(c) && !c.reserva) return null
+  const [grande, chico] = c.cancelada ? ['No', 'hay clase']
+    : c.reserva ? ['✓', 'tu lugar']
+      : c.posicion_espera ? [`${c.posicion_espera}º`, 'en espera']
+        : c.libres === 0 ? ['0', 'llena']
+          : [c.libres, c.libres === 1 ? 'lugar' : 'lugares']
+  return <span className="sello" aria-hidden="true"><b>{grande}</b>{chico}</span>
+}
+
+const tipoDe = (c: Clase) => (c.reserva ? 'mia' : c.posicion_espera ? 'espera' : c.libres === 0 || c.cancelada ? 'llena' : 'libre')
+
 export function Tarjeta({ clase: c, alTocar }: { clase: Clase; alTocar: () => void }) {
   const mover = useMovimiento()
   const estado = estadoDe(c)
   return (
     <li>
-      <button type="button" className="clase" data-mia={c.reserva ? '' : undefined} disabled={c.cancelada || empezo(c)} onClick={alTocar}
+      <button type="button" className="clase" data-tipo={tipoDe(c)} data-mia={c.reserva ? '' : undefined} disabled={c.cancelada || empezo(c)} onClick={alTocar}
         style={{ '--actividad': c.color } as React.CSSProperties}>
         <AnimatePresence initial={false}>
           {c.reserva && (
@@ -118,10 +128,9 @@ export function Tarjeta({ clase: c, alTocar }: { clase: Clase; alTocar: () => vo
               exit={{ ...mover('translateY(8px) scale(1)').initial, transition: rapido(0.2) }} transition={rapido(0.24)} />
           )}
         </AnimatePresence>
-        <span className="hora">{horaDe(c.inicio)}</span>
         <span className="cuerpo">
-          <span className="nombre"><i aria-hidden="true" />{c.actividad_nombre}</span>
-          {c.profe && <span className="block">con {c.profe}</span>}
+          <span className="hora">{horaDe(c.inicio)}<i aria-hidden="true" /></span>
+          <span className="nombre"><strong>{c.actividad_nombre}</strong>{c.profe && ` con ${c.profe}`}</span>
           <Lugares clase={c} />
           <AnimatePresence initial={false} mode="popLayout">
             <m.span key={c.posicion_espera ? 'espera' : c.reserva ? 'mia' : 'libre'} className="estado"
@@ -130,6 +139,7 @@ export function Tarjeta({ clase: c, alTocar }: { clase: Clase; alTocar: () => vo
             </m.span>
           </AnimatePresence>
         </span>
+        <Sello clase={c} />
       </button>
     </li>
   )
@@ -164,6 +174,7 @@ export function Pared({ titulo, costado, children }: { titulo: ReactNode; costad
         <div className="flex items-center justify-between gap-3"><h1 className="titulo">{titulo}</h1>{costado}</div>
         {children}
       </div>
+      <div className="riel" />
     </header>
   )
 }

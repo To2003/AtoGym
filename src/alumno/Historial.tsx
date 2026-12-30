@@ -1,10 +1,11 @@
 import { useCallback } from 'react'
+import { DisquitoDe, type EstadoDisco } from '../componentes/garage'
 import { diaCorto, diaDe, fechaLarga, horaDe, hoy, mayuscula, numeroDe } from '../lib/fechas'
 import { pedir } from '../lib/pedidos'
 import { supabase } from '../lib/supabase'
 import { useCarga } from '../lib/useCarga'
 import { usePerfil } from '../sesion/Sesion'
-import { Cargando, NoCargo, Pared } from './piezas'
+import { Cargando, NoCargo, Pared, Vacio } from './piezas'
 
 // La admin puede leer lo de todos: por eso se filtra siempre por la propia cuenta.
 async function traer(alumno: string) {
@@ -27,6 +28,10 @@ function resultado(r: Reserva): string {
   if (r.estado === 'cancelada') return r.ocupa_semana ? 'Cancelada, contó en tu semana' : 'Cancelada'
   return r.asistencia === 'presente' ? 'Fuiste' : r.asistencia === 'ausente' ? 'Faltaste' : 'Sin asistencia cargada'
 }
+
+const discoDe = (r: Reserva): EstadoDisco =>
+  r.asistencia === 'presente' ? 'fuiste' : r.asistencia === 'ausente' || (r.estado === 'cancelada' && r.ocupa_semana) ? 'perdida'
+    : r.estado === 'cancelada' || r.clase.cancelada ? 'libre' : 'reservada'
 
 export function Historial() {
   const { id } = usePerfil()
@@ -57,12 +62,13 @@ export function Historial() {
             </section>
             <section>
               <h2>Clases</h2>
-              {carga.datos.clases.length === 0 ? <p>Todavía no hay nada. Acá van a aparecer las clases que tomes y las que canceles.</p> : (
+              {carga.datos.clases.length === 0 ? <Vacio>Todavía no hay nada. Acá van a aparecer las clases que tomes y las que canceles.</Vacio> : (
                 <ul className="lista">
                   {carga.datos.clases.map((r) => {
                     const dia = diaDe(r.clase.inicio)
                     return (
                       <li key={r.id} className="item">
+                        <DisquitoDe estado={discoDe(r)} />
                         <span className="flex-1">
                           <strong className="block">{r.clase.actividad.nombre}</strong>
                           <span className="gris">{mayuscula(diaCorto(dia))} {fechaLarga(dia)}, {horaDe(r.clase.inicio)}</span>

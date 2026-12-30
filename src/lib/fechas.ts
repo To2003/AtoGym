@@ -17,6 +17,9 @@ export function sumarDias(dia: string, n: number): string {
   return fecha.toISOString().slice(0, 10)
 }
 
+/** El lunes de la semana de ese día: la semana del gimnasio va de lunes a domingo. */
+export const lunesDe = (dia: string) => sumarDias(dia, -((new Date(`${dia}T00:00:00Z`).getUTCDay() + 6) % 7))
+
 /** Instante en que empieza un día en el gimnasio. Argentina no cambia la hora. */
 export const comienzoDe = (dia: string) => `${dia}T00:00:00-03:00`
 export const finDeMes = (dia: string) => {
