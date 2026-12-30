@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { BarraDiscos, Disco, Garage, type EstadoDisco } from '../componentes/garage'
 import { LANDING as L } from '../contenido/landing'
@@ -14,17 +14,31 @@ const Botones = () => (
   </div>
 )
 
+const quieto = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
 export function Landing() {
+  const raiz = useRef<HTMLElement>(null)
+  // Sin movimiento, o si las animaciones no se bajan, la página queda en su estado final: barra cargada y todo a la vista.
+  const [animada, setAnimada] = useState(() => !quieto())
+  useEffect(() => {
+    if (!animada) return
+    let deshacer: (() => void) | undefined
+    let vigente = true
+    import('./animar')
+      .then(({ animar }) => { if (vigente && raiz.current) deshacer = animar(raiz.current) })
+      .catch(() => { if (vigente) setAnimada(false) })
+    return () => { vigente = false; deshacer?.() }
+  }, [animada])
   useEffect(() => {
     document.title = `${NOMBRE_APP}: ${L.titulo.toLowerCase()}`
     return () => { document.title = NOMBRE_APP }
   }, [])
   return (
-    <main className="landing">
+    <main className="landing" ref={raiz} data-animada={animada || undefined}>
       {L.muestra && <meta name="robots" content="noindex" />}
-      <Hero />
+      <Hero animada={animada} />
       {L.muestra && (
-        <p className="muestra"><strong>Página de muestra.</strong> La dirección, los días, las actividades y las profes son ejemplos.</p>
+        <p className="muestra"><strong>Página de muestra.</strong> La dirección, los días y las actividades son ejemplos.</p>
       )}
       {L.actividades.length > 0 && <Actividades />}
       <Pasos />
@@ -40,10 +54,14 @@ export function Landing() {
   )
 }
 
-function Hero() {
+function Hero({ animada }: { animada: boolean }) {
   return (
+    <div className="pista">
     <header className="hero">
-      <Garage><BarraDiscos discos={['fuiste', 'fuiste', 'fuiste']} trabada /></Garage>
+      <Garage>
+        <div className="colgados"><Disco /><Disco /><Disco /></div>
+        <BarraDiscos discos={['fuiste', 'fuiste', 'fuiste']} trabada ruedas={animada} />
+      </Garage>
       <div className="hero-texto">
         <h1>{L.titulo}</h1>
         <p>{L.frase}</p>
@@ -51,6 +69,7 @@ function Hero() {
         <Botones />
       </div>
     </header>
+    </div>
   )
 }
 
@@ -61,6 +80,7 @@ function Actividades() {
       <ul>
         {L.actividades.map((a) => (
           <li key={a.nombre} className="actividad">
+            <div className="tarjeta">
             <div className="actividad-texto">
               <h3>{a.nombre}</h3>
               <p>{a.frase}</p>
@@ -70,6 +90,7 @@ function Actividades() {
               </div>
             </div>
             <Equipo cual={a.dibujo} />
+            </div>
           </li>
         ))}
       </ul>
@@ -141,10 +162,10 @@ function Lugar() {
           <p>{L.dias}. {L.abre}.</p>
           {L.mapa && <a className="boton claro" href={L.mapa} target="_blank" rel="noopener">Cómo llegar</a>}
         </div>
-        {L.profes.length > 0 && (
-          <div>
-            <h3>Con quién entrenás</h3>
-            <ul className="profes">{L.profes.map((p) => <li key={p.nombre}><b>{p.nombre}</b>{p.da}</li>)}</ul>
+        {L.entrenadora && (
+          <div className="entrenadora">
+            <h3>Entrenás con {L.entrenadora.nombre}</h3>
+            <p>{L.entrenadora.texto}</p>
           </div>
         )}
       </div>

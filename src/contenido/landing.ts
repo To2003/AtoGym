@@ -1,14 +1,13 @@
 /**
  * Todo lo que dice la página pública está acá. Lo que quede vacío (null o []) no se muestra.
  *
- * DATO REAL: abre de 17 a 21 y es un garage con pesas.
- * EJEMPLO, falta el dato real: dirección, días, actividades y sus horarios, profes, WhatsApp, mapa y fotos.
+ * DATO REAL: abre de 17 a 21, es un garage con pesas y Ato es la única entrenadora. "Nosotras" son Ato y las chicas que entrenan.
+ * EJEMPLO, falta el dato real: dirección, días, actividades y sus horarios, WhatsApp, mapa y fotos.
  * Cuando esté todo real, pasar `muestra` a false: saca el aviso y deja que Google la encuentre.
  */
 export type Dibujo = 'pesaRusa' | 'mancuerna' | 'colchoneta'
 
 type Actividad = { nombre: string; frase: string; dibujo: Dibujo; dias: string; horas: string[] }
-type Profe = { nombre: string; da: string }
 
 type Contenido = {
   muestra: boolean
@@ -22,7 +21,7 @@ type Contenido = {
   abre: string
   dias: string
   actividades: Actividad[]
-  profes: Profe[]
+  entrenadora: { nombre: string; texto: string } | null
 }
 
 export const LANDING: Contenido = {
@@ -39,8 +38,5 @@ export const LANDING: Contenido = {
     { nombre: 'Funcional', frase: 'Pesas rusas, saltos y mucho aire.', dibujo: 'pesaRusa', dias: 'Lunes, miércoles y viernes', horas: ['18:00', '20:00'] },
     { nombre: 'Movilidad', frase: 'Para soltar lo que las pesas aprietan.', dibujo: 'colchoneta', dias: 'Martes y jueves', horas: ['19:00'] },
   ],
-  profes: [
-    { nombre: 'Sofi', da: 'Musculación y funcional' },
-    { nombre: 'Caro', da: 'Movilidad' },
-  ],
+  entrenadora: { nombre: 'Ato', texto: 'Es la entrenadora y da todas las clases. El resto somos las chicas que entrenamos con ella.' },
 }
