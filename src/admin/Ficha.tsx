@@ -53,6 +53,8 @@ function Datos({ alumno: a, fijos, reservas, movimientos, recargar }: Todo & { a
         <p className="gris break-words">{a.email}{a.telefono && `, ${a.telefono}`}</p>
       </div>
 
+      <div className="columnas">
+      <div>
       <section>
         <h2>Cuota y plan</h2>
         <p>{cuotaDe(a)}.{a.plan && ` ${a.plan} ${a.plan === 1 ? 'clase' : 'clases'} por semana.`}</p>
@@ -81,11 +83,6 @@ function Datos({ alumno: a, fijos, reservas, movimientos, recargar }: Todo & { a
       )}
 
       <section>
-        <h2>Turnos fijos</h2>
-        {fijos.length === 0 ? <p>No tiene.</p> : <ul>{fijos.map((f) => <li key={f.id}>{fijoEnTexto(f)}</li>)}</ul>}
-      </section>
-
-      <section>
         <h2>Próximas clases</h2>
         {proximas.length === 0 ? <p>No tiene clases reservadas.</p> : <ul className="lista">{proximas.map((r) => <Proxima key={r.id} reserva={r} nombre={nombreDe(a)} recargar={recargar} />)}</ul>}
         {a.activo && (abierto === 'anotar' ? (
@@ -95,6 +92,12 @@ function Datos({ alumno: a, fijos, reservas, movimientos, recargar }: Todo & { a
             <Boton chico claro onClick={volver}>Volver</Boton>
           </div>
         ) : <div className="mt-3"><Boton chico claro onClick={() => setAbierto('anotar')}>Anotar en una clase</Boton></div>)}
+      </section>
+      </div>
+      <div>
+      <section>
+        <h2>Turnos fijos</h2>
+        {fijos.length === 0 ? <p>No tiene.</p> : <ul>{fijos.map((f) => <li key={f.id}>{fijoEnTexto(f)}</li>)}</ul>}
       </section>
 
       <section>
@@ -118,6 +121,8 @@ function Datos({ alumno: a, fijos, reservas, movimientos, recargar }: Todo & { a
           </ul>
         )}
       </section>
+      </div>
+      </div>
 
       {a.activo ? (
         <Confirmar boton="Dar de baja" confirmar="Dar de baja" listo="Quedó de baja." alTerminar={recargar} accion={() => pedir(() => rpc('baja_alumno', { p_alumno: a.id }))}
@@ -139,7 +144,7 @@ function resultado(r: Reserva): string {
 function Proxima({ reserva: r, nombre, recargar }: { reserva: Reserva; nombre: string; recargar: () => Promise<void> }) {
   const [moviendo, setMoviendo] = useState(false)
   return (
-    <li className="flex flex-wrap items-center gap-3 py-2.5" aria-label={`${r.clase.actividad.nombre} ${horaDe(r.clase.inicio)}`}>
+    <li className="fila" aria-label={`${r.clase.actividad.nombre} ${horaDe(r.clase.inicio)}`}>
       <Link className="min-w-40 flex-1" to={`/admin/agenda?clase=${r.clase.id}`}><strong className="block underline underline-offset-4">{r.clase.actividad.nombre}</strong><span className="gris">{mayuscula(cuando(diaDe(r.clase.inicio), hoy()))}, {horaDe(r.clase.inicio)}</span></Link>
       {moviendo ? <Mover reserva={r.id} desde={r.clase.id} volver={() => setMoviendo(false)} recargar={recargar} />
         : <MoverOQuitar reserva={r.id} nombre={nombre} mover={() => setMoviendo(true)} recargar={recargar} />}

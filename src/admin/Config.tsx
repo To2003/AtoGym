@@ -44,7 +44,7 @@ function Cartelera() {
         {(avisos) => avisos.length === 0 ? <p>No hay avisos. Lo que publiques aparece en el inicio de los alumnos.</p> : (
           <ul className="lista">
             {avisos.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-center gap-3 py-2.5" aria-label={a.titulo}>
+              <li key={a.id} className="fila" aria-label={a.titulo}>
                 <span className="min-w-40 flex-1 break-words"><strong className="block">{a.titulo}</strong><span className="gris">{a.visible_hasta < hoy() ? 'Terminó el' : 'Se ve hasta el'} {fechaLarga(a.visible_hasta)}</span></span>
                 {abierto === a.id ? (
                   <div className="caja w-full">
@@ -190,6 +190,7 @@ function Valores() {
         {(valores) => (
           <Formu key={JSON.stringify(valores)} boton="Guardar reglas" listo="Reglas guardadas." alTerminar={recargar}
             guardar={(d) => pedir(() => supabase.from('configuracion').update(Object.fromEntries(CAMPOS.map((c) => [c, d.numero(c)])) as Record<Valor, number>).eq('id', true).select().single())}>
+            <div className="reglas">
             {GRUPOS.map(([titulo, campos]) => (
               <fieldset key={titulo} className="caja">
                 <legend className="px-1 font-bold">{titulo}</legend>
@@ -198,6 +199,7 @@ function Valores() {
                 ))}
               </fieldset>
             ))}
+            </div>
           </Formu>
         )}
       </Cargado>

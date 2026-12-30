@@ -320,4 +320,4 @@ Solo diseño: no toca base, reglas ni autenticación. Al final de cada etapa, fr
 - [x] E2. Landing completa y estática (`src/landing`, textos en `src/contenido/landing.ts`). Con datos de ejemplo hasta tener los reales.
 - [x] E3. Animaciones de la landing.
 - [x] E4. Pantallas del alumno: la barra pasa a ser la semana y los créditos se marcan con tiza.
-- [ ] E5. Panel y auditoría final.
+- [x] E5. Panel y auditoría final.

@@ -15,6 +15,8 @@ export function Hoy() {
   return (
     <>
       <Titulo>Hoy, {fechaLarga(hoy())}</Titulo>
+      <div className="columnas">
+      <div>
       <section>
         <h2>Clases y asistencia</h2>
         <Cargado {...clases}>
@@ -38,21 +40,25 @@ export function Hoy() {
           )
         }}
       </Cargado>
+      </div>
       <section>
         <h2>Ocupación de las últimas 4 semanas</h2>
         <Cargado {...ocupacion}>
           {(filas) => filas.every((f) => f.clases === 0) ? <p>Todavía no hay datos. Va a aparecer cuando se den las primeras clases.</p> : (
             <ul className="lista">
               {filas.map((f) => (
-                <li key={f.horario} className="item">
-                  <span className="flex-1"><strong className="block">{f.actividad}</strong><span className="gris">{DIAS[f.dia_semana - 1]} {f.hora.slice(0, 5)}</span></span>
-                  <span>{f.clases === 0 ? 'Sin datos' : <strong className="hora">{f.porcentaje}%</strong>}</span>
+                <li key={f.horario} className="item ocupa">
+                  <span className="flex-1"><strong>{f.actividad}</strong> <span className="gris">{DIAS[f.dia_semana - 1]} {f.hora.slice(0, 5)}</span></span>
+                  {f.clases === 0 ? <span className="gris">Sin datos</span> : (
+                    <><span className="tramo" aria-hidden="true"><i style={{ width: `${Math.min(f.porcentaje, 100)}%` }} /></span><strong className="hora">{f.porcentaje}%</strong></>
+                  )}
                 </li>
               ))}
             </ul>
           )}
         </Cargado>
       </section>
+      </div>
     </>
   )
 }
