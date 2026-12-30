@@ -8,7 +8,14 @@
   .landing .boton.claro { background: var(--color-tiza); }
   .acciones-landing { display: grid; gap: 0.625rem; }
 
-  .hero { position: relative; height: min(844px, 100svh); min-height: 700px; }
+  .hero { position: relative; height: 100svh; min-height: 700px; }
+  .hero .colgados { inset: 17% 0 auto; display: flex; justify-content: center; gap: 6%; }
+  .hero .colgados svg { width: 24%; max-width: 9.5rem; }
+  /* Con movimiento, el hero queda quieto mientras se baja y la escena avanza. Es sticky y no pin: así la página no salta. */
+  [data-animada] .pista { height: calc(max(100svh, 700px) + 110svh); }
+  [data-animada] .hero { position: sticky; top: 0; }
+  [data-animada] .hero .hueco-disco { opacity: 1; }
+  [data-animada] .hero :is(.solido, .traba, .rueda) { opacity: 0; transition: none; }
   .hero .garage { --suelo: 342px; --abre: 57; --letra: 35cqw; --alto-letra: 1.32; --base: 54px; height: 100%; }
   .hero .barra-discos { left: 50%; bottom: calc(var(--suelo) - 18px); width: min(84%, 460px); transform: translateX(-50%); }
   .hero-texto { position: absolute; z-index: 1; inset: auto 1.375rem 1.25rem; display: grid; gap: 0.625rem; line-height: 1.35; }
@@ -16,6 +23,8 @@
   .hero-direccion { font-weight: 700; }
   @media (max-width: 899px) and (max-height: 740px) {
     .hero { min-height: 640px; }
+    [data-animada] .pista { height: calc(max(100svh, 640px) + 110svh); }
+    .hero .colgados { inset-block-start: 12%; }
     .hero .garage { --abre: 72; --base: 40px; --letra: 32cqw; --alto-letra: 1; }
     .hero .barra-discos { width: min(80%, 460px); }
   }
@@ -24,9 +33,11 @@
 
   .actividades { padding: var(--aire) var(--margen); }
   .actividades > ul { display: grid; gap: 1.25rem; margin-top: 2.25rem; }
-  .actividad {
-    position: sticky;
-    top: 1rem;
+  /* La tarjeta va adentro: el li se queda pegado y ella se achica cuando la tapan. */
+  .actividad { position: sticky; top: 1rem; }
+  .actividad:nth-child(2) { top: 1.75rem; }
+  .actividad:nth-child(3) { top: 2.5rem; }
+  .tarjeta {
     display: grid;
     align-content: space-between;
     gap: 1.5rem;
@@ -35,13 +46,12 @@
     border-radius: var(--radius-pieza);
     background: var(--color-goma);
     color: var(--color-tiza);
+    transform-origin: 50% 0;
     --dibujo: var(--color-pared);
     --marca: var(--color-goma);
   }
-  .actividad:nth-child(2) { top: 1.75rem; }
-  .actividad:nth-child(3) { top: 2.5rem; }
-  .actividad:nth-child(3n + 2) { background: var(--color-pared); color: var(--color-goma); --dibujo: var(--color-goma); --marca: var(--color-pared); }
-  .actividad:nth-child(3n) { background: var(--color-cemento); color: var(--color-goma); --dibujo: var(--color-goma); --marca: var(--color-cemento); }
+  .actividad:nth-child(3n + 2) .tarjeta { background: var(--color-pared); color: var(--color-goma); --dibujo: var(--color-goma); --marca: var(--color-pared); }
+  .actividad:nth-child(3n) .tarjeta { background: var(--color-cemento); color: var(--color-goma); --dibujo: var(--color-goma); --marca: var(--color-cemento); }
   .actividad-texto { display: grid; gap: 0.75rem; }
   .actividad h3 { font-size: clamp(2rem, 6.4vw, 5rem); }
   .actividad-dias { margin-top: 0.75rem; font-weight: 700; }
@@ -88,8 +98,8 @@
   .lugar-datos .boton { margin-top: 1.5rem; }
   .lugar-datos h3 { margin-bottom: 1rem; font-size: 1.5rem; }
   .lugar :focus-visible { outline-color: var(--color-tiza); }
-  .profes { display: grid; gap: 1.25rem; }
-  .profes b { display: block; font-size: 2.5rem; font-stretch: 125%; font-weight: 900; line-height: 1.05; color: var(--color-pared); }
+  .entrenadora h3 { font-size: clamp(1.75rem, 3.4vw, 3rem); color: var(--color-pared); }
+  .entrenadora p { max-width: 30rem; font-size: 1.1875rem; }
 
   .cierre {
     display: grid;
@@ -118,7 +128,8 @@
     .hero-texto { inset: auto var(--margen) 1.75rem; grid-template-columns: 1fr max-content; column-gap: 3rem; gap: 0.375rem 3rem; font-size: 1.125rem; }
     .hero-texto h1 { grid-column: 1 / -1; margin-bottom: 0.5rem; font-size: clamp(2.25rem, 4vw, 3.5rem); }
     .hero-texto .acciones-landing { grid-area: 2 / 2 / span 2; align-self: end; }
-    .actividad { grid-template-columns: 1.5fr 1fr; align-items: stretch; min-height: min(32rem, 78svh); }
+    .hero .colgados { gap: 5rem; }
+    .tarjeta { grid-template-columns: 1.5fr 1fr; align-items: stretch; min-height: min(32rem, 78svh); }
     .actividad-texto { grid-template-rows: auto 1fr auto; }
     .horas { font-size: 2.25rem; }
     .equipo { align-self: center; width: 100%; max-width: 24rem; }

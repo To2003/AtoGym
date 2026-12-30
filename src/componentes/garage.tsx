@@ -19,11 +19,11 @@ function Canto({ x, ancho, lado }: { x: number; ancho: number; lado: 'izq' | 'de
 }
 
 /** La barra con un par de discos por lugar, desde el centro hacia afuera. Es un dibujo: lo que diga va también en texto. */
-export function BarraDiscos({ discos, trabada = false }: { discos: EstadoDisco[]; trabada?: boolean }) {
+export function BarraDiscos({ discos, trabada = false, ruedas = false }: { discos: EstadoDisco[]; trabada?: boolean; ruedas?: boolean }) {
   const ancho = discos.length > 3 ? 23 : 34
   const paso = ancho + (discos.length > 3 ? 4 : 6)
-  const visibles = discos.filter((d) => d !== 'oculto').length
-  const traba = 144 - paso * visibles
+  // La traba va pegada al último disco puesto.
+  const puestos = discos.findLastIndex((d) => d === 'fuiste' || d === 'reservada') + 1
   return (
     <svg className="barra-discos" viewBox="0 0 520 200" aria-hidden="true">
       <path className="caño" d="M0 93q0-3 3-3h155v20H3q-3 0-3-3zM520 93q0-3-3-3H362v20h155q3 0 3-3zM150 95h220v10H150z" />
@@ -36,18 +36,23 @@ export function BarraDiscos({ discos, trabada = false }: { discos: EstadoDisco[]
         </g>
       ))}
       <g className="traba" data-puesta={trabada || undefined}>
-        <rect x={traba} y={80} width={13} height={40} rx={2} />
-        <rect x={507 - traba} y={80} width={13} height={40} rx={2} />
+        <rect x={144} y={80} width={13} height={40} rx={2} style={{ transform: `translateX(${-paso * puestos}px)` }} />
+        <rect x={363} y={80} width={13} height={40} rx={2} style={{ transform: `translateX(${paso * puestos}px)` }} />
       </g>
+      {/* Los mismos discos de frente, que llegan rodando a su lugar. Los mueve la página pública. */}
+      {ruedas && discos.map((_, i) => [152 - ancho / 2 - paso * i, 368 + ancho / 2 + paso * i].map((x, lado) => (
+        <g key={`${i}-${lado}`} className="rueda disco-frente" data-par={i} data-x={x} data-lado={lado ? 1 : -1}>
+          <g className="gira"><g transform={`translate(${x - 90} 10) scale(0.9)`}><DibujoDisco /></g></g>
+        </g>
+      )))}
     </svg>
   )
 }
 
-/** Un disco visto de frente. */
-export function Disco() {
+function DibujoDisco() {
   const nombre = NOMBRE_APP.toUpperCase()
   return (
-    <svg className="disco-frente" viewBox="0 0 200 200" aria-hidden="true">
+    <>
       <circle className="goma" cx="100" cy="100" r="99" />
       <circle className="relieve" cx="100" cy="100" r="86" />
       <circle className="relieve" cx="100" cy="100" r="42" />
@@ -57,9 +62,12 @@ export function Disco() {
       <rect className="agujero" x="156" y="78" width="22" height="44" rx="11" />
       <circle className="buje" cx="100" cy="100" r="24" />
       <circle className="centro-buje" cx="100" cy="100" r="13" />
-    </svg>
+    </>
   )
 }
+
+/** Un disco visto de frente. */
+export const Disco = () => <svg className="disco-frente" viewBox="0 0 200 200" aria-hidden="true"><DibujoDisco /></svg>
 
 /** El garage con la persiana a medio abrir. `children` es lo que se ve adentro. */
 export function Garage({ children, className = '' }: { children: ReactNode; className?: string }) {

@@ -431,6 +431,7 @@
   .barra-discos .veta { fill: #4b443d; }
   .barra-discos .traba { fill: var(--color-pared); stroke: var(--color-goma); stroke-width: 3; opacity: 0; transition: opacity 200ms; }
   .barra-discos .traba[data-puesta] { opacity: 1; }
+  .barra-discos .traba rect { transition: transform 250ms var(--ease-salida); }
   .barra-discos .contorno,
   .barra-discos .solido { opacity: 0; transition: transform 250ms var(--ease-salida), opacity 200ms; }
   .barra-discos .izq > * { --afuera: -110px; }
