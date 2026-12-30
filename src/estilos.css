@@ -5,19 +5,24 @@
    Tiene que ser claro o vivo, porque el texto encima es oscuro. */
 @theme static {
   --color-pared: #ff7a3d;
+  --color-lama: #e8642a;
   --color-goma: #17130f;
+  --color-tiza: #f6f6f3;
+  --color-cemento: #cbc9c4;
+  --color-piso: #aeaba5;
   --color-gris: #6a645d;
   --color-linea: #d9d4cd;
   --color-acero: #8d8983;
   --color-alerta: #b3141f;
   --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  --radius-pieza: 0.375rem;
   --ease-salida: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-cajon: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @layer base {
   body {
-    background: #fff;
+    background: var(--color-tiza);
     color: var(--color-goma);
     line-height: 1.45;
     overflow-x: clip;
@@ -75,16 +80,16 @@
   .hora,
   .numero,
   .logo {
-    font-stretch: 122%;
-    font-weight: 800;
-    letter-spacing: -0.02em;
+    font-stretch: 125%;
+    font-weight: 900;
+    letter-spacing: -0.025em;
     line-height: 1.05;
   }
   .titulo { font-size: 1.75rem; }
   .enorme { font-size: clamp(1.875rem, 10vw, 2.75rem); margin-block: 0.25rem 0.5rem; }
-  .hora { font-size: 1.375rem; font-variant-numeric: tabular-nums; }
+  .hora { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
   .numero { font-size: 2.5rem; }
-  .logo { font-size: 1.375rem; font-weight: 900; }
+  .logo { font-size: 1.375rem; }
   .fuerte { font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
   .gris { color: var(--color-gris); }
   .alerta { color: var(--color-alerta); font-weight: 600; }
@@ -107,27 +112,49 @@
     text-underline-offset: 4px;
   }
   .campo {
-    min-height: 3rem;
+    width: 100%;
+    min-height: 3.375rem;
     padding-inline: 0.875rem;
-    border: 2px solid var(--color-acero);
-    border-radius: 0.75rem;
+    border: 2px solid var(--color-goma);
+    border-radius: var(--radius-pieza);
+    background: #fff;
     font-size: 1rem;
   }
+  .campo:focus { outline: 4px solid var(--color-pared); outline-offset: 0; }
+  .campo[aria-invalid] { border: 3px solid var(--color-alerta); }
+  .entrada { position: relative; }
+  .entrada:has(.ver) .campo { padding-right: 5.75rem; }
+  .ver {
+    position: absolute;
+    right: 0.25rem;
+    top: calc(50% - 1.375rem);
+    min-width: 4.5rem;
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: underline 2px;
+    text-underline-offset: 4px;
+  }
+  .error-campo { display: flex; align-items: flex-start; gap: 0.5rem; color: var(--color-alerta); font-weight: 600; }
+  .error-campo svg { flex: none; margin-top: 0.125rem; }
   .boton {
     min-height: 3.375rem;
     padding: 0.5rem 1.25rem;
     border: 2px solid var(--color-goma);
-    border-radius: 1rem;
+    border-radius: var(--radius-pieza);
     background: var(--color-goma);
-    color: #fff;
+    color: var(--color-tiza);
     font-size: 1.0625rem;
-    font-weight: 700;
+    font-stretch: 112%;
+    font-weight: 800;
     text-align: center;
     transition: transform 140ms var(--ease-salida);
   }
   .boton.claro { background: transparent; color: var(--color-goma); }
-  .boton:disabled { opacity: 0.55; }
-  .boton.chico { min-height: 2.75rem; min-width: 2.75rem; padding-block: 0.25rem; padding-inline: 1rem; border-radius: 0.75rem; font-size: 0.9375rem; }
+  .boton:disabled { border-color: var(--color-gris); background: var(--color-gris); }
+  .boton.claro:disabled { background: transparent; color: var(--color-gris); }
+  .boton.chico { min-height: 2.75rem; min-width: 2.75rem; padding-block: 0.25rem; padding-inline: 1rem; font-size: 0.9375rem; }
   .boton[aria-pressed='true'] { background: var(--color-pared); }
   .cartel {
     background: var(--color-goma);
@@ -138,7 +165,7 @@
   }
 
   /* La barra se apoya donde la pared toca el piso. */
-  .zocalo { background: linear-gradient(var(--color-pared) 50%, #fff 50%); }
+  .zocalo { background: linear-gradient(var(--color-pared) 50%, var(--color-tiza) 50%); }
   .barra {
     position: relative;
     isolation: isolate;
@@ -274,7 +301,7 @@
 
   .hueso { height: 5.5rem; margin-bottom: 0.625rem; border-radius: 18px; background: #f0edea; }
 
-  .nav { position: sticky; bottom: 0; z-index: 3; border-top: 2px solid var(--color-goma); background: #fff; }
+  .nav { position: sticky; bottom: 0; z-index: 3; border-top: 2px solid var(--color-goma); background: var(--color-tiza); }
   .nav > div {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -315,7 +342,7 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     border-radius: 26px 26px 0 0;
-    background: #fff;
+    background: var(--color-tiza);
     color: inherit;
     transform: translateY(100%);
     transition: transform 200ms var(--ease-cajon), opacity 200ms, overlay 200ms allow-discrete, display 200ms allow-discrete;
@@ -338,6 +365,119 @@
   .boton:active:not(:disabled) { transform: scale(0.97); }
   .clase:active:not(:disabled) { transform: scale(0.985); }
 
+  /* El garage: persiana de chapa, pared de ladrillo, piso con cinta. Es un dibujo, sin texto que haga falta leer. */
+  .garage {
+    --suelo: 15%;
+    --abre: 47;
+    --letra: 27cqw;
+    --alto-letra: 1;
+    --base: 42px;
+    --cajon: calc(22px + env(safe-area-inset-top));
+    position: relative;
+    overflow: clip;
+    isolation: isolate;
+    height: 300px;
+    background: var(--color-cemento);
+    container-type: size;
+  }
+  .garage > * { position: absolute; }
+  .ladrillos {
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='96'%3E%3Cpath d='M0 1.5h160M0 49.5h160M40 0v48M120 48v48' stroke='%23b7b4ae' stroke-width='3' fill='none'/%3E%3C/svg%3E");
+  }
+  .suelo { inset: auto 0 0; height: var(--suelo); background: var(--color-piso); }
+  .suelo::before { content: ''; position: absolute; inset-inline: 0; top: 22px; height: 10px; background: var(--color-pared); }
+  .marco { inset: 0; border: solid var(--color-goma); border-width: var(--cajon) 10px 0; }
+  .persiana {
+    --lamas: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='44'%3E%3Crect y='34' width='40' height='7' fill='%23b43c08' fill-opacity='.34'/%3E%3Crect y='41' width='40' height='3' fill='%2317130f'/%3E%3Crect width='40' height='2' fill='%23fff' fill-opacity='.22'/%3E%3C/svg%3E");
+    inset: 0;
+    background: var(--color-pared);
+    transform: translateY(calc(var(--abre) * -1%));
+  }
+  .persiana::before { content: ''; position: absolute; z-index: 1; inset: 0; background: var(--lamas) bottom left; }
+  .persiana::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: auto 0 0;
+    height: 33px;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='16'%3E%3Cpath d='M6 16V8q0-4 4-4h70q4 0 4 4v8' stroke='%2317130f' stroke-width='6' fill='none'/%3E%3C/svg%3E") top center / 90px 16px no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='20'%3E%3Crect width='8' height='20' fill='%2317130f'/%3E%3C/svg%3E") bottom / 8px 20px repeat-x;
+  }
+  .pintada {
+    position: absolute;
+    left: 50%;
+    bottom: var(--base);
+    font-size: var(--letra);
+    font-stretch: 125%;
+    font-weight: 900;
+    line-height: 0.72;
+    letter-spacing: -0.045em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transform: translateX(-50%) scaleY(var(--alto-letra));
+    transform-origin: 50% 100%;
+  }
+
+  .barra-discos { width: 100%; overflow: visible; }
+  .barra-discos .caño { fill: #77736d; }
+  .barra-discos .agarre { stroke: var(--color-goma); stroke-width: 3; }
+  .barra-discos .tope { fill: var(--color-goma); }
+  .barra-discos .hueco-disco { fill: none; stroke: var(--color-gris); stroke-width: 3; stroke-dasharray: 7 7; }
+  .barra-discos .contorno { fill: var(--color-tiza); stroke: var(--color-goma); stroke-width: 5; }
+  .barra-discos .solido { fill: var(--color-goma); }
+  .barra-discos .veta { fill: #4b443d; }
+  .barra-discos .traba { fill: var(--color-pared); stroke: var(--color-goma); stroke-width: 3; opacity: 0; transition: opacity 200ms; }
+  .barra-discos .traba[data-puesta] { opacity: 1; }
+  .barra-discos .contorno,
+  .barra-discos .solido { opacity: 0; transition: transform 250ms var(--ease-salida), opacity 200ms; }
+  .barra-discos .izq > * { --afuera: -110px; }
+  .barra-discos .der > * { --afuera: 110px; }
+  .par:is([data-estado='libre'], [data-estado='oculto']) :is(.contorno, .solido) { transform: translateX(var(--afuera)); }
+  .par[data-estado='reservada'] .contorno,
+  .par[data-estado='fuiste'] .solido { opacity: 1; }
+  .par:not([data-estado='libre']) .hueco-disco { opacity: 0; }
+
+  .disco-frente { fill: #4b443d; }
+  .disco-frente .goma { fill: var(--color-goma); }
+  .disco-frente .relieve { fill: none; stroke: #4b443d; stroke-width: 3; }
+  .disco-frente .buje { fill: #77736d; }
+  .disco-frente .centro-buje { fill: var(--color-cemento); }
+  .disco-frente text { fill: var(--color-pared); font-size: 34px; font-weight: 900; font-stretch: 125%; text-anchor: middle; }
+
+  /* Entrar, registro y recuperar: el garage arriba en el celular, a la izquierda en la compu. */
+  .portal { flex: 1; }
+  .portal .barra-discos { left: 50%; bottom: calc(var(--suelo) - 14px); width: min(62%, 380px); transform: translateX(-50%); }
+  .portal .garage > .disco-frente { left: 54%; bottom: calc(var(--suelo) - 16px); height: 37%; transform: rotate(-24deg); }
+  .portal .lado { display: flex; flex-direction: column; gap: 1rem; padding: 1.5rem 1.375rem 2.5rem; }
+  .portal .lado > * { width: 100%; max-width: 27rem; margin-inline: auto; }
+  .portal .enorme { font-size: clamp(1.625rem, 8vw, 2.75rem); margin-block: 0; }
+  @media (max-width: 899px) and (min-height: 560px) {
+    .portal[data-seguir] .garage { position: sticky; z-index: 1; top: calc(8.25rem - 300px); }
+    .portal[data-seguir] .campo { scroll-margin-top: 11rem; }
+  }
+  @media (max-width: 899px) and (max-height: 740px) {
+    .portal .garage { height: 220px; --suelo: 19%; --base: 40px; --letra: 18cqw; --abre: 45; }
+    .portal .garage > .disco-frente { height: 32%; }
+    .portal .barra-discos { width: min(50%, 380px); }
+    .portal[data-seguir] .garage { top: calc(7.5rem - 220px); }
+  }
+  @media (min-width: 900px) {
+    .portal { display: grid; grid-template-columns: 1.15fr 1fr; }
+    .portal .garage { position: sticky; top: 0; height: 100dvh; min-height: 520px; --suelo: 24%; --abre: 46; --letra: min(34cqw, 36cqh); --alto-letra: 1.32; --base: 60px; }
+    .portal .lado { justify-content: center; padding-block: 3rem; }
+    .portal .garage > .disco-frente { height: 22%; }
+  }
+
+  .esperando { display: inline-flex; align-items: center; justify-content: center; gap: 0.625rem; }
+  .esperando .disco-frente { width: 1.625rem; animation: rodar 900ms linear infinite; }
+  @keyframes rodar { to { transform: rotate(1turn); } }
+
+  .subida { position: fixed; z-index: 10; inset: 0; pointer-events: none; animation: subir 400ms var(--ease-salida) both; }
+  .subida .persiana { position: absolute; transform: none; --letra: min(35vw, 46vh); --alto-letra: 1; --base: 60px; }
+  @keyframes subir { to { transform: translateY(-100%); } }
+
   /* Panel: sobrio, ancho en la compu y sin animaciones. */
   .admin { flex: 1; display: flex; flex-direction: column; }
   .admin .centro { max-width: 62rem; }
@@ -346,7 +486,6 @@
   .admin .boton:active { transform: none; }
   .admin .aviso-corto { bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
   .admin .piso { gap: 2rem; padding-bottom: 5rem; }
-  .admin .campo { width: 100%; background: #fff; }
   .admin .boton { justify-self: start; align-self: start; }
   .menu { position: sticky; top: 0; z-index: 3; border-bottom: 2px solid var(--color-goma); background: var(--color-pared); }
   .admin input { accent-color: var(--color-goma); }
@@ -363,7 +502,9 @@
   /* Menos movimiento: queda solo el fundido. */
   @media (prefers-reduced-motion: reduce) {
     .boton,
-    .clase { transition: none; }
+    .clase,
+    .barra-discos * { transition: none; }
+    .esperando .disco-frente { animation: none; }
     .boton:active:not(:disabled),
     .clase:active:not(:disabled) { transform: none; }
     .aviso-corto { transform: none; transition: opacity 200ms; }

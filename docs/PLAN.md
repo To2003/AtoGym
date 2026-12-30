@@ -310,3 +310,14 @@ Sobrio y rápido, sin animaciones.
 | H5 | Logo, colores y fotos reales |
 | H7 | Cuenta de Brevo; idealmente, dominio propio |
 | H8 | Cuentas de Supabase y Cloudflare (a nombre de la clienta), nombre definitivo |
+
+## Rediseño visual (rama `rediseno-visual`)
+
+Solo diseño: no toca base, reglas ni autenticación. Al final de cada etapa, frenar hasta el OK.
+
+- [x] E0. Prueba visual: `docs/diseno/prueba-e0.html`.
+- [x] E1. Tokens, piezas base (`componentes/basicos.tsx`, `componentes/garage.tsx`), entrar, registro y recuperar (`sesion/Portal.tsx`).
+- [ ] E2. Landing completa y estática.
+- [ ] E3. Animaciones de la landing.
+- [ ] E4. Pantallas del alumno: la barra pasa a ser la semana y los créditos se marcan con tiza.
+- [ ] E5. Panel y auditoría final.

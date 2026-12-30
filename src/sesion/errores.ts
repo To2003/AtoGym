@@ -10,6 +10,16 @@ const MENSAJES: Record<string, string> = {
   over_request_rate_limit: 'Fueron muchos intentos seguidos. Esperá unos minutos y probá otra vez.',
 }
 
+/** El campo al que se refiere el error, si es de uno solo: ahí se muestra. */
+const CAMPO_DEL_ERROR: Record<string, string> = {
+  invalid_credentials: 'clave',
+  user_already_exists: 'email',
+  email_address_invalid: 'email',
+  weak_password: 'clave',
+  same_password: 'clave',
+}
+export const campoDelError = (error: { code?: string | undefined } | null) => CAMPO_DEL_ERROR[error?.code ?? '']
+
 export function mensajeDeAuth(error: { code?: string | undefined; name?: string }): string {
   if (error.name === 'AuthRetryableFetchError') return 'No hay conexión. Revisá internet y probá de nuevo.'
   return MENSAJES[error.code ?? ''] ?? 'Algo falló de nuestro lado. Probá de nuevo en un rato.'
