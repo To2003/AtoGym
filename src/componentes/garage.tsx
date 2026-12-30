@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { NOMBRE_APP } from '../lib/marca'
 
-/** libre: hueco punteado. reservada: disco en contorno. fuiste: disco lleno. */
-export type EstadoDisco = 'libre' | 'reservada' | 'fuiste' | 'oculto'
+/** libre: hueco punteado. reservada: disco en contorno. fuiste: disco lleno. perdida: contorno tachado, ocupa lugar igual. */
+export type EstadoDisco = 'libre' | 'reservada' | 'fuiste' | 'perdida' | 'oculto'
 
 /** Un disco visto de canto, con sus tres dibujos: el CSS muestra el que toca y lo hace entrar desde la punta. */
 function Canto({ x, ancho, lado }: { x: number; ancho: number; lado: 'izq' | 'der' }) {
@@ -10,6 +10,7 @@ function Canto({ x, ancho, lado }: { x: number; ancho: number; lado: 'izq' | 'de
     <g className={lado}>
       <rect className="hueco-disco" x={x + 2} y={22} width={ancho - 4} height={156} rx={7} />
       <rect className="contorno" x={x + 2.5} y={12.5} width={ancho - 5} height={175} rx={7} />
+      <path className="tachado" d={`M${x + 5} 128 ${x + ancho - 5} 72`} />
       <g className="solido">
         <rect x={x} y={10} width={ancho} height={180} rx={8} />
         <rect className="veta" x={x + ancho / 2 - 2} y={42} width={4} height={116} />
@@ -23,7 +24,7 @@ export function BarraDiscos({ discos, trabada = false, ruedas = false }: { disco
   const ancho = discos.length > 3 ? 23 : 34
   const paso = ancho + (discos.length > 3 ? 4 : 6)
   // La traba va pegada al último disco puesto.
-  const puestos = discos.findLastIndex((d) => d === 'fuiste' || d === 'reservada') + 1
+  const puestos = discos.findLastIndex((d) => d !== 'libre' && d !== 'oculto') + 1
   return (
     <svg className="barra-discos" viewBox="0 0 520 200" aria-hidden="true">
       <path className="caño" d="M0 93q0-3 3-3h155v20H3q-3 0-3-3zM520 93q0-3-3-3H362v20h155q3 0 3-3zM150 95h220v10H150z" />
@@ -68,6 +69,22 @@ function DibujoDisco() {
 
 /** Un disco visto de frente. */
 export const Disco = () => <svg className="disco-frente" viewBox="0 0 200 200" aria-hidden="true"><DibujoDisco /></svg>
+
+/** Lo que se ve con la persiana levantada: pared, piso y la barra apoyada. */
+export function Vano({ discos, bajo = false }: { discos: EstadoDisco[]; bajo?: boolean }) {
+  return (
+    <div className={`vano${bajo ? ' bajo' : ''}`} aria-hidden="true">
+      <div className="ladrillos" />
+      <div className="suelo" />
+      <BarraDiscos discos={discos} trabada={discos.length > 0 && discos.every((d) => d !== 'libre')} />
+    </div>
+  )
+}
+
+/** Un disco de canto, chico, para acompañar un texto. */
+export function DisquitoDe({ estado }: { estado: EstadoDisco }) {
+  return <svg className="disquito par" data-estado={estado} viewBox="-2 6 38 188" aria-hidden="true"><Canto x={0} ancho={34} lado="izq" /></svg>
+}
 
 /** El garage con la persiana a medio abrir. `children` es lo que se ve adentro. */
 export function Garage({ children, className = '' }: { children: ReactNode; className?: string }) {

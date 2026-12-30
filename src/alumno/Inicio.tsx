@@ -1,13 +1,14 @@
 import { Link, useNavigate } from 'react-router'
+import { DisquitoDe, Vano, type EstadoDisco } from '../componentes/garage'
 import { cuando, diaDe, fechaLarga, horaDe, hoy as hoyEs, mayuscula } from '../lib/fechas'
 import { NOMBRE_APP } from '../lib/marca'
 import { pedir } from '../lib/pedidos'
 import { supabase } from '../lib/supabase'
 import { useCarga } from '../lib/useCarga'
 import { usePerfil } from '../sesion/Sesion'
-import { useDatos, type Clase, type Resumen } from './Datos'
+import { barraDe, useDatos, type Clase, type Resumen } from './Datos'
 import { useHoja } from './Hoja'
-import { Barra, Cargando, detalleDe, empezo, NoCargo, TiraDias } from './piezas'
+import { Cargando, detalleDe, empezo, NoCargo, Pizarra, TiraDias } from './piezas'
 
 export function Inicio() {
   const perfil = usePerfil()
@@ -18,6 +19,7 @@ export function Inicio() {
   const datos = carga.tipo === 'listo' ? carga.datos : null
   const mias = datos?.clases.filter((c) => c.reserva && !c.cancelada && !empezo(c)) ?? []
   const [proxima, ...despues] = mias
+  const semana = datos?.resumen.plan ? barraDe(datos.mias, datos.hoy, datos.resumen.plan) : null
   const iniciales = `${perfil.nombre.charAt(0)}${perfil.apellido.charAt(0)}`.toUpperCase()
 
   return (
@@ -26,19 +28,22 @@ export function Inicio() {
         <div className="centro">
           <div className="flex items-center justify-between">
             <span className="logo">{NOMBRE_APP}</span>
-            <Link to="/perfil" className="yo" aria-label="Tu perfil"><span aria-hidden>{iniciales || 'Yo'}</span></Link>
+            <Link to="/perfil" className="yo"><span className="sr-only">Tu perfil</span><span aria-hidden>{iniciales || 'Yo'}</span></Link>
           </div>
-          <h1 className="mt-6">Hola, {perfil.nombre || 'qué tal'}</h1>
-          <div className="min-h-32 pb-4">
+          <h1 className="mt-4 text-lg font-semibold">Hola, {perfil.nombre || 'qué tal'}</h1>
+          <div className="min-h-56">
             {datos && <Titular proxima={proxima} resumen={datos.resumen} hoy={datos.hoy} esAdmin={perfil.rol === 'admin'} abrir={abrir} />}
           </div>
         </div>
-        {/* Mientras carga va la barra vacía, para que la página no salte. */}
-        {!datos && carga.tipo === 'cargando' && perfil.plan && <div className="zocalo"><div className="centro"><div className="barra" /></div></div>}
-        {datos?.resumen.plan && (
-          <div className="zocalo"><div className="centro"><Barra saldo={datos.resumen.saldo} total={datos.resumen.creditos_total} /></div></div>
-        )}
+        <div className="riel con-manija" />
       </header>
+      {/* Mientras carga va la barra vacía, para que la página no salte. */}
+      {(semana || (carga.tipo === 'cargando' && perfil.plan)) && (
+        <section className="semana">
+          <Vano discos={semana ?? Array.from({ length: perfil.plan! }, () => 'libre')} />
+          <div className="centro"><h2>Tu semana</h2><p>{semana ? resumirSemana(semana) : 'Un segundo…'}</p></div>
+        </section>
+      )}
 
       <div className="centro piso">
         {carga.tipo === 'cargando' && <Cargando />}
@@ -46,10 +51,9 @@ export function Inicio() {
         {datos && (
           <>
             {datos.resumen.plan && (
-              <p className="flex items-baseline gap-2.5">
-                <span className="numero">{datos.resumen.saldo}</span>
-                {datos.resumen.saldo === 1 ? 'crédito' : 'créditos'} para cambios este mes
-              </p>
+              <Pizarra saldo={datos.resumen.saldo} total={datos.resumen.creditos_total}>
+                <p><strong className="numero">{datos.resumen.saldo}</strong> {datos.resumen.saldo === 1 ? 'crédito' : 'créditos'} para cambios este mes</p>
+              </Pizarra>
             )}
             <Cuota resumen={datos.resumen} />
             <section>
@@ -82,6 +86,18 @@ export function Inicio() {
   )
 }
 
+/** Lo mismo que muestra la barra, en palabras. */
+function resumirSemana(discos: EstadoDisco[]): string {
+  const cuantas = (estado: EstadoDisco) => discos.filter((d) => d === estado).length
+  const [fuiste, reservadas, perdidas] = [cuantas('fuiste'), cuantas('reservada'), cuantas('perdida')]
+  if (fuiste + reservadas + perdidas === 0) return 'Todavía no reservaste ninguna clase de esta semana.'
+  return [
+    fuiste && `Fuiste a ${fuiste}`,
+    reservadas && `Reservaste ${reservadas}`,
+    perdidas && `Perdiste ${perdidas}`,
+  ].filter(Boolean).join('. ') + '.'
+}
+
 type TitularProps = { proxima: Clase | undefined; resumen: Resumen; hoy: string; esAdmin: boolean; abrir: (c: Clase) => void }
 
 function Titular({ proxima, resumen, hoy, esAdmin, abrir }: TitularProps) {
@@ -89,8 +105,8 @@ function Titular({ proxima, resumen, hoy, esAdmin, abrir }: TitularProps) {
     const dia = cuando(diaDe(proxima.inicio), hoy)
     return (
       <>
-        <h2 className="enorme">{mayuscula(dia)} {horaDe(proxima.inicio)}</h2>
-        <p><strong>{proxima.actividad_nombre}</strong>{proxima.profe && ` con ${proxima.profe}`}</p>
+        <h2><span className="titulo">{mayuscula(dia)}</span> <span className="hora-gigante">{horaDe(proxima.inicio)}</span></h2>
+        <p className="text-lg"><strong>{proxima.actividad_nombre}</strong>{proxima.profe && ` con ${proxima.profe}`}</p>
         <button type="button" className="enlace" onClick={() => abrir(proxima)}>Cambiar o cancelar</button>
       </>
     )
@@ -140,6 +156,7 @@ function Progreso({ resumen: r }: { resumen: Resumen }) {
   return (
     <section>
       <h2>{n === 0 ? 'Este mes todavía no entrenaste' : `Este mes entrenaste ${n} ${n === 1 ? 'vez' : 'veces'}`}</h2>
+      {n > 0 && <div className="pila">{Array.from({ length: n }, (_, i) => <DisquitoDe key={i} estado="fuiste" />)}</div>}
       {r.estado_cuota === 'al_dia' && <p className="gris">Tu cuota está al día hasta el {fechaLarga(r.habilitado_hasta!)}.</p>}
       {r.apto_por_vencer && r.apto_vence && (
         <p className="alerta mt-2">

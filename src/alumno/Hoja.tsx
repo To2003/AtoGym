@@ -1,11 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { Boton } from '../componentes/basicos'
+import { Vano } from '../componentes/garage'
 import { cuando, diaDe, horaDe, mayuscula } from '../lib/fechas'
 import { codigoDe, mensajeDe, pedir, type Codigo } from '../lib/pedidos'
 import { supabase } from '../lib/supabase'
-import { useDatos, type Clase, type Cotizacion } from './Datos'
-import { Barra, creditos, detalleDe, lugaresDe, quedan } from './piezas'
+import { barraDe, useDatos, type Clase, type Cotizacion } from './Datos'
+import { creditos, detalleDe, lugaresDe, Pizarra, quedan } from './piezas'
 
 type Contexto = { abrir: (clase: Clase) => void; avisar: (texto: string) => void }
 const ContextoHoja = createContext<Contexto | null>(null)
@@ -63,7 +64,9 @@ function Detalle({ inicial, avisar, cerrar, estaAbierta }: DetalleProps) {
   const [cotizacion, setCotizacion] = useState<Cotizacion | null>(null)
   const [vuelta, setVuelta] = useState(0)
 
-  const cambio = cambiando && !clase.reserva ? cambiando : null
+  // También el cambio en curso: al confirmarlo sale de la dirección, y la hoja sigue abierta un instante más.
+  const [original] = useState(() => carga.tipo === 'listo' && cambiando ? carga.datos.clases.find((c) => c.reserva === cambiando) : undefined)
+  const cambio = !clase.reserva ? original?.reserva ?? null : null
   const aCotizar = clase.reserva ?? (clase.rechazo === null ? cambio : null)
   useEffect(() => {
     if (!aCotizar) return
@@ -78,10 +81,9 @@ function Detalle({ inicial, avisar, cerrar, estaAbierta }: DetalleProps) {
   }, [aCotizar, vuelta])
 
   if (carga.tipo !== 'listo') return <div className="p-6"><h2 id="hoja-titulo" className="titulo">Un segundo…</h2></div>
-  const { hoy, resumen, clases } = carga.datos
-  const original = cambio ? clases.find((c) => c.reserva === cambio) : undefined
+  const { hoy, resumen, mias } = carga.datos
 
-  async function hacer(accion: () => Promise<unknown>, listo: (saldo: string) => string, sigueCambiando: string | null = cambiando) {
+  async function hacer(accion: () => Promise<unknown>, listo: (saldo: string) => string, mueveDisco = true, sigueCambiando: string | null = cambiando) {
     if (enviando) return
     setEnviando(true)
     setError(null)
@@ -100,15 +102,15 @@ function Detalle({ inicial, avisar, cerrar, estaAbierta }: DetalleProps) {
       return
     }
     const datos = await recargar(sigueCambiando)
-    // Ya está hecho y guardado: esto solo deja ver cómo sale el disco.
-    if (cotizacion?.costo && !cotizacion.pierde_clase) await new Promise((r) => setTimeout(r, 380))
+    // Ya está hecho y guardado: esto solo deja ver cómo entra o sale el disco.
+    if (mueveDisco) await new Promise((r) => setTimeout(r, 380))
     cerrar()
     avisar(listo(datos ? ` ${quedan(datos.resumen.saldo)}.` : ''))
   }
 
   const reservar = () => hacer(() => pedir(() => supabase.rpc('reservar', { p_clase: clase.clase })), () => 'Listo, tenés tu lugar.')
-  const esperar = () => hacer(() => pedir(() => supabase.rpc('unirse_espera', { p_clase: clase.clase })), () => 'Listo, estás en la lista de espera.')
-  const salir = () => hacer(() => pedir(() => supabase.rpc('salir_espera', { p_clase: clase.clase })), () => 'Saliste de la lista de espera.')
+  const esperar = () => hacer(() => pedir(() => supabase.rpc('unirse_espera', { p_clase: clase.clase })), () => 'Listo, estás en la lista de espera.', false)
+  const salir = () => hacer(() => pedir(() => supabase.rpc('salir_espera', { p_clase: clase.clase })), () => 'Saliste de la lista de espera.', false)
   const cancelar = (c: Cotizacion) => hacer(
     () => pedir(() => supabase.rpc('cancelar', { p_reserva: clase.reserva!, p_costo_visto: c.costo, p_pierde_visto: c.pierde_clase })),
     (saldo) => `Clase cancelada.${c.costo && !c.pierde_clase ? saldo : ''}`)
@@ -117,7 +119,7 @@ function Detalle({ inicial, avisar, cerrar, estaAbierta }: DetalleProps) {
       await pedir(() => supabase.rpc('cambiar', { p_reserva: cambio!, p_destino: clase.clase, p_costo_visto: c.costo }))
       void navegar(`/agenda?dia=${diaDe(clase.inicio)}`, { replace: true })
     },
-    (saldo) => `Listo, te cambiamos de clase.${c.costo ? saldo : ''}`, null)
+    (saldo) => `Listo, te cambiamos de clase.${c.costo ? saldo : ''}`, true, null)
   const elegirOtra = () => {
     cerrar()
     void navegar(`/agenda?dia=${diaDe(clase.inicio)}&cambiar=${clase.reserva}`)
@@ -127,7 +129,10 @@ function Detalle({ inicial, avisar, cerrar, estaAbierta }: DetalleProps) {
     <Boton claro={claro} disabled={enviando} onClick={hacerlo}>{enviando && !claro ? 'Un segundo…' : texto}</Boton>
   )
   const volver = (texto = 'Entendido') => <Boton claro onClick={cerrar}>{texto}</Boton>
-  const barra = <Barra saldo={resumen.saldo} total={resumen.creditos_total} />
+  const barra = resumen.plan && <Vano bajo discos={barraDe(mias, diaDe(clase.inicio), resumen.plan)} />
+  const pizarra = (c: Cotizacion) => <Pizarra saldo={resumen.saldo} total={resumen.creditos_total}>
+    <p>{c.puede_cambiar ? `Después ${quedan(c.saldo_despues).replace(/^./, (l) => l.toLowerCase())}.` : mensajeDe('SIN_CREDITOS')}</p>
+  </Pizarra>
 
   function cuerpo() {
     if (clase.cancelada) return <><p>{mensajeDe('CLASE_CANCELADA')}</p>{volver()}</>
@@ -151,9 +156,10 @@ function Detalle({ inicial, avisar, cerrar, estaAbierta }: DetalleProps) {
       }
       return (
         <>
-          {c.costo > 0 && barra}
+          {barra}
           <p className="fuerte">{c.costo === 0 ? 'Cancelar no te cuesta nada' : `Cancelar o cambiar cuesta ${creditos(c.costo)}`}</p>
-          <p>{c.costo > 0 ? `Después ${quedan(c.saldo_despues).replace(/^./, (l) => l.toLowerCase())}. ` : ''}Podés reservar otra en su lugar.</p>
+          {c.costo > 0 && pizarra({ ...c, puede_cambiar: true })}
+          <p>Podés reservar otra en su lugar.</p>
           {c.puede_cambiar && <Boton disabled={enviando} onClick={elegirOtra}>Cambiar por otra clase</Boton>}
           <Boton claro disabled={enviando} onClick={() => void cancelar(c)}>
             {enviando ? 'Un segundo…' : c.costo > 0 ? `Cancelar y usar ${creditos(c.costo)}` : 'Cancelar la clase'}
@@ -170,9 +176,9 @@ function Detalle({ inicial, avisar, cerrar, estaAbierta }: DetalleProps) {
       return (
         <>
           {original && <p>Dejás {original.actividad_nombre} de {cuando(diaDe(original.inicio), hoy)} a las {horaDe(original.inicio)}.</p>}
-          {c.costo > 0 && barra}
+          {barra}
           <p className="fuerte">{c.costo === 0 ? 'El cambio no te cuesta nada' : `El cambio cuesta ${creditos(c.costo)}`}</p>
-          {c.costo > 0 && <p>{c.puede_cambiar ? `Después ${quedan(c.saldo_despues).replace(/^./, (l) => l.toLowerCase())}.` : mensajeDe('SIN_CREDITOS')}</p>}
+          {c.costo > 0 && pizarra(c)}
           {c.puede_cambiar && boton('Cambiarme a esta', () => void cambiar(c))}
           {volver('Volver')}
         </>
@@ -196,6 +202,7 @@ function Detalle({ inicial, avisar, cerrar, estaAbierta }: DetalleProps) {
     if (clase.rechazo === null) {
       return (
         <>
+          {barra}
           <p>{lugaresDe(clase)}. Llevás {clase.usadas_semana} de {resumen.plan} clases esa semana.</p>
           {boton('Reservar', () => void reservar())}
         </>
