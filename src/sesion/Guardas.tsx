@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'react'
-import { Navigate, Outlet } from 'react-router'
+import { Navigate, Outlet, useLocation } from 'react-router'
 import { Boton, Pantalla } from '../componentes/basicos'
+import { Landing } from '../landing/Landing'
+import { instalada } from '../lib/instalar'
+import { haySesionGuardada } from '../lib/supabase'
 import { Portal } from './Portal'
 import { useSesion } from './Sesion'
 
@@ -13,6 +16,10 @@ export function Guarda({ quien }: { quien: Quien }) {
   // Mientras entra, el formulario queda donde estaba: no parpadea ni se pierde.
   const mostro = useRef(false)
   useEffect(() => { if (estado.tipo === 'afuera') mostro.current = true }, [estado.tipo])
+
+  // La raíz es la página pública, salvo con sesión o en la app instalada.
+  const publica = useLocation().pathname === '/' && !instalada()
+  if (publica && (estado.tipo === 'afuera' || (estado.tipo === 'cargando' && !haySesionGuardada()))) return <Landing />
 
   if (estado.tipo === 'cargando') {
     if (quien === 'invitado') {

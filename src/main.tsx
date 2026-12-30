@@ -1,7 +1,7 @@
+import './estilos.css' // Primero: define el orden de las capas para el resto del CSS.
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
-import './estilos.css'
 import './lib/instalar'
 
 // Después de publicar una versión, una pestaña vieja puede pedir una parte que ya no existe: se recarga, una sola vez.

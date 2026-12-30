@@ -3,7 +3,7 @@ import { alumno } from './ayudas'
 
 test('el manifest y sus íconos existen', async ({ request }) => {
   const manifest = await (await request.get('/manifest.webmanifest')).json()
-  expect(manifest).toMatchObject({ display: 'standalone', start_url: '/' })
+  expect(manifest).toMatchObject({ display: 'standalone', id: '/', start_url: '/entrar' })
   for (const { src } of [...manifest.icons, { src: '/apple-touch-icon.png' }]) {
     expect((await request.get(src)).headers()['content-type']).toBe('image/png')
   }

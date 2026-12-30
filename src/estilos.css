@@ -379,6 +379,7 @@
     height: 300px;
     background: var(--color-cemento);
     container-type: size;
+    color: var(--color-goma);
   }
   .garage > * { position: absolute; }
   .ladrillos {
