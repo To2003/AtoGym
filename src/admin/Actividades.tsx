@@ -33,9 +33,9 @@ export function Actividades() {
         {(todas) => todas.length === 0 ? <p>Todavía no hay actividades. Agregá la primera para poder crear horarios.</p> : (
           <ul className="lista">
             {todas.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-center gap-3 py-2.5" aria-label={a.nombre}>
+              <li key={a.id} className="fila" aria-label={a.nombre}>
                 <span className="color" style={{ background: a.color }} />
-                <span className="min-w-40 flex-1"><strong className="block">{a.nombre}</strong>{!a.activa && <span className="gris">Desactivada</span>}</span>
+                <span className="min-w-22 flex-1"><strong className="block">{a.nombre}</strong>{!a.activa && <span className="gris">Desactivada</span>}</span>
                 {abierto === a.id ? (
                   <div className="caja w-full">
                     <Formu boton="Guardar actividad" listo="Actividad guardada." alCancelar={() => setAbierto(null)} alTerminar={listo}

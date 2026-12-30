@@ -46,10 +46,10 @@ export function Horarios() {
               <h2>{nombre}</h2>
               <ul className="lista">
                 {delDia.map((h) => (
-                  <li key={h.id} className="flex flex-wrap items-center gap-3 py-2.5" aria-label={`${h.actividad.nombre} ${h.hora.slice(0, 5)}`}>
+                  <li key={h.id} className="fila" aria-label={`${h.actividad.nombre} ${h.hora.slice(0, 5)}`}>
                     <span className="hora">{h.hora.slice(0, 5)}</span>
                     <span className="color" style={{ background: h.actividad.color }} />
-                    <span className="min-w-40 flex-1"><strong className="block">{h.actividad.nombre}</strong><span className="gris">{h.duracion_min} minutos, cupo {h.cupo}{h.profe && `, con ${h.profe}`}</span></span>
+                    <span className="min-w-44 flex-1"><strong className="block">{h.actividad.nombre}</strong><span className="gris">{h.duracion_min} minutos, cupo {h.cupo}{h.profe && `, con ${h.profe}`}</span></span>
                     {abierto === h.id ? (
                       <div className="caja w-full">
                         <p>Cambia todas las clases futuras, menos las que editaste una por una. Les avisamos a los anotados. Para cambiar el día o la actividad, desactivalo y creá otro.</p>

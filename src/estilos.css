@@ -548,8 +548,30 @@
   .menu a:focus-visible { outline-offset: -4px; }
   .formu { display: grid; gap: 0.875rem; }
   .formu .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.875rem; }
-  .caja { display: grid; gap: 0.875rem; padding: 1rem; border: 2px solid var(--color-goma); border-radius: 0.75rem; }
+  .caja { display: grid; gap: 0.875rem; padding: 1rem; border: 2px solid var(--color-goma); border-radius: var(--radius-pieza); }
   .acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .fila { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.5rem; padding-block: 0.375rem; min-height: 3.5rem; }
+  .fila .acciones .boton { padding-inline: 0.625rem; }
+  .fila > .boton.claro { align-self: center; padding-inline: 0.25rem; font-stretch: 100%; border-color: transparent; background: none; text-decoration: underline; text-underline-offset: 4px; }
+  .fila > .caja { margin-block: 0.375rem; }
+  .admin .item { min-height: 3.5rem; padding-block: 0.375rem; }
+  .admin .ocupa { min-height: 2.75rem; }
+  .ocupa .hora { width: 4.25rem; font-size: 1.125rem; text-align: right; }
+  .admin .ocupa { gap: 0.5rem; }
+  .tramo { flex: none; width: 2.5rem; height: 0.625rem; border: 2px solid var(--color-goma); }
+  .tramo i { display: block; height: 100%; background: var(--color-goma); }
+  .paso { display: flex; align-items: end; gap: 0.5rem; }
+  .admin .paso .boton { align-self: end; min-height: 3.25rem; min-width: 3.25rem; }
+  .columnas,
+  .columnas > div { display: grid; align-content: start; gap: 2rem; min-width: 0; }
+  .reglas { display: grid; gap: 0.875rem; }
+  .reglas .caja { align-content: start; gap: 0.5rem; }
+  .reglas .caja > div { display: grid !important; grid-template-columns: minmax(0, 1fr) 5.5rem; align-items: center; gap: 0.75rem; }
+  @media (min-width: 900px) {
+    .columnas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 3.5rem; }
+    .reglas { grid-template-columns: 1fr 1fr; }
+    .tramo { width: 6rem; }
+  }
   .color { flex: none; width: 0.875rem; height: 0.875rem; border: 2px solid var(--color-goma); border-radius: 4px; }
 
   /* Menos movimiento: queda solo el fundido. */

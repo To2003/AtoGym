@@ -34,7 +34,7 @@ export function Alumnos() {
               {lista.map((a) => (
                 <li key={a.id}>
                   <Link className="item" to={`/admin/alumnos/${a.id}`}>
-                    <span className="min-w-0 flex-1"><strong className="block">{nombreDe(a)}</strong><span className="gris">{cuotaDe(a)}</span></span>
+                    <span className="min-w-0 flex-1"><strong className="block">{nombreDe(a)}</strong><span className={FILTROS['Con deuda']!(a) ? 'alerta' : 'gris'}>{cuotaDe(a)}</span></span>
                     <span className="gris">{a.rol === 'admin' ? 'Admin' : a.plan && `Plan ${a.plan}`}</span>
                   </Link>
                 </li>

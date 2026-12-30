@@ -25,7 +25,7 @@ function UnDia() {
   return (
     <>
       <Titulo>{mayuscula(diaSemana(dia))} {fechaLarga(dia)}</Titulo>
-      <div className="flex items-end gap-2">
+      <div className="paso">
         <Boton claro chico onClick={() => irA(sumarDias(dia, -1))} aria-label="Día anterior">‹</Boton>
         <Campo etiqueta="Día" name="dia" type="date" value={dia} onChange={(e) => e.target.value && irA(e.target.value)} />
         <Boton claro chico onClick={() => irA(sumarDias(dia, 1))} aria-label="Día siguiente">›</Boton>
@@ -149,8 +149,8 @@ function Anotado({ reserva: r, clase: c, recargar }: { reserva: Clase['reservas'
     await recargar()
   })
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5" aria-label={nombre}>
-      <Link className="flex min-h-11 min-w-40 flex-1 items-center font-bold underline underline-offset-4" to={`/admin/alumnos/${r.alumno.id}`}>{nombre}</Link>
+    <li className="fila" aria-label={nombre}>
+      <Link className="flex min-h-11 min-w-36 flex-1 items-center font-bold underline underline-offset-4" to={`/admin/alumnos/${r.alumno.id}`}>{nombre}</Link>
       {!c.cancelada && diaDe(c.inicio) <= hoy() && (
         <div className="acciones">
           <Boton chico claro aria-pressed={r.asistencia === 'presente'} disabled={enviando} onClick={() => marcar('presente')}>Presente</Boton>
