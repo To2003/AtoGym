@@ -27,8 +27,8 @@ type Contenido = {
 
 export const LANDING: Contenido = {
   muestra: true,
-  titulo: 'Entrená en un garage con pesas',
-  frase: 'Abrimos de 17 a 21. Elegís tus días y te guardamos el lugar.',
+  titulo: 'Vení a entrenar con nosotras',
+  frase: 'Un garage con pesas, abierto de 17 a 21. Elegís tus días y te esperamos.',
   direccion: 'Calle de ejemplo 123',
   mapa: null,
   whatsapp: null,
@@ -40,7 +40,7 @@ export const LANDING: Contenido = {
     { nombre: 'Movilidad', frase: 'Para soltar lo que las pesas aprietan.', dibujo: 'colchoneta', dias: 'Martes y jueves', horas: ['19:00'] },
   ],
   profes: [
-    { nombre: 'Leo', da: 'Musculación y funcional' },
+    { nombre: 'Sofi', da: 'Musculación y funcional' },
     { nombre: 'Caro', da: 'Movilidad' },
   ],
 }

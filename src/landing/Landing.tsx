@@ -24,7 +24,7 @@ export function Landing() {
       {L.muestra && <meta name="robots" content="noindex" />}
       <Hero />
       {L.muestra && (
-        <p className="muestra"><strong>Página de muestra.</strong> La dirección, los días, las actividades y los profes son ejemplos.</p>
+        <p className="muestra"><strong>Página de muestra.</strong> La dirección, los días, las actividades y las profes son ejemplos.</p>
       )}
       {L.actividades.length > 0 && <Actividades />}
       <Pasos />
@@ -32,7 +32,7 @@ export function Landing() {
       {L.direccion && <Lugar />}
       <section className="cierre">
         <div className="cartel-chapa">
-          <h2 className="gigante">Abrimos a las 17</h2>
+          <h2 className="gigante">Te esperamos a las 17</h2>
           <Botones />
         </div>
       </section>
@@ -143,7 +143,7 @@ function Lugar() {
         </div>
         {L.profes.length > 0 && (
           <div>
-            <h3>Quién da las clases</h3>
+            <h3>Con quién entrenás</h3>
             <ul className="profes">{L.profes.map((p) => <li key={p.nombre}><b>{p.nombre}</b>{p.da}</li>)}</ul>
           </div>
         )}
